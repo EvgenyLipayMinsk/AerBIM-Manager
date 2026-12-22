@@ -69,6 +69,12 @@
       <Component Id="Fop$(V)" Directory="APP$(V)">
         <File Id="FopFile$(V)" Source="..\Resourses\ARBM_ФОП_2026_v1.1_КЖ.txt" KeyPath="yes" />
       </Component>
+      <Component Id="SmFop$(V)" Directory="APP$(V)">
+        <File Id="SmFopFile$(V)" Source="..\Resourses\AerBIM_SM_Parameters.txt" KeyPath="yes" />
+      </Component>
+      <Component Id="SmPsets$(V)" Directory="APP$(V)">
+        <File Id="SmPsetsFile$(V)" Source="..\Resourses\AerBIM_SM_IFC_Psets.txt" KeyPath="yes" />
+      </Component>
     </ComponentGroup>
 
     <Feature Id="Revit$(V)" Title="Revit $(V)" Description="Надстройка AerBIM Manager для Revit $(V)." Level="1">

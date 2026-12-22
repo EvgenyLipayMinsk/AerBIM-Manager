@@ -120,6 +120,17 @@ namespace PluginForRevit2022
                     "Тип трубы, совпадение параметров, правила по «Комментариям» и допуски. Хранятся в проекте, общие для всех."));
             #endregion
 
+            #region Конвертация для СМ
+            var smPanel = application.CreateRibbonPanel(tabName, "Конвертация для СМ");
+            smPanel.AddItem(Button("Задать SM_ID", "Задать SM_ID", "GuardSmIdAssign", "smId",
+                "Выдать элементам уникальные ID для системы мониторинга: уровни, помещения, двери, устройства. Сначала предпросмотр.",
+                "Выделите элементы или нажмите без выделения и отметьте категории вида. Ключ устройства задаётся на тип и запоминается в проекте. " +
+                "Готовые ID не меняются, новый номер получает только копия."));
+            smPanel.AddItem(Button("Проверить SM_ID", "Проверить SM_ID", "GuardSmIdCheck", "smCheck",
+                "Дубли, пустые, неверный формат и ключ не по правилу типа; выгрузка CSV.",
+                "Пустые ищутся в выделении или на активном виде и уровнях, остальное — по всей модели и связям."));
+            #endregion
+
             #region Коллизии
             var clashPanel = application.CreateRibbonPanel(tabName, "Коллизии");
             clashPanel.AddItem(Button("Коллизии Navisworks", "Navisworks", "CmdClashNavigator", "clash",

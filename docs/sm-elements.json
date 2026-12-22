@@ -1,0 +1,497 @@
+{
+  "object": "OBJ1TEST",
+  "elements": {
+    "OBJ1TEST_CAMERA_0001": {
+      "name": "Камера",
+      "level": "",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_СС_R23_EvgenyLipay",
+        "elementId": 1238769
+      }
+    },
+    "OBJ1TEST_CAMERA_0002": {
+      "name": "Камера",
+      "level": "",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_СС_R23_EvgenyLipay",
+        "elementId": 1059967
+      }
+    },
+    "OBJ1TEST_CAMERA_0004": {
+      "name": "Камера Wisenet QND-6011",
+      "level": "",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_СС_R23_EvgenyLipay",
+        "elementId": 1059969
+      }
+    },
+    "OBJ1TEST_CAMERA_0005": {
+      "name": "Камера Wisenet QND-6011",
+      "level": "",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_СС_R23_EvgenyLipay",
+        "elementId": 1238914
+      }
+    },
+    "OBJ1TEST_CAMERA_0006": {
+      "name": "Камера Wisenet QND-6011",
+      "level": "",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_СС_R23_EvgenyLipay",
+        "elementId": 1060951
+      }
+    },
+    "OBJ1TEST_CAMERA_0007": {
+      "name": "Камера Wisenet QND-6011",
+      "level": "",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_СС_R23_EvgenyLipay",
+        "elementId": 6481313
+      }
+    },
+    "OBJ1TEST_CONTACT_0001": {
+      "name": "Извещатель магнитоконтактный ST-DM120NC-BR",
+      "level": "",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_СС_R23_EvgenyLipay",
+        "elementId": 1130336
+      }
+    },
+    "OBJ1TEST_CTRL_0001": {
+      "name": "Контроллер Elsys-AC2",
+      "level": "План на отм. 0,000",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_СС_R23_EvgenyLipay",
+        "elementId": 1153396
+      }
+    },
+    "OBJ1TEST_DOOR_0001": {
+      "name": "Дверь Д-07.1",
+      "level": "План на отм. 0,000",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_АР_R23",
+        "elementId": 5956217
+      }
+    },
+    "OBJ1TEST_DOOR_0002": {
+      "name": "Дверь Д-07.1",
+      "level": "План на отм. 0,000",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_АР_R23",
+        "elementId": 5956684
+      }
+    },
+    "OBJ1TEST_DOOR_0003": {
+      "name": "Дверь Д-16 EI30",
+      "level": "План на отм. 0,000",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_АР_R23",
+        "elementId": 5956157
+      }
+    },
+    "OBJ1TEST_DOOR_0004": {
+      "name": "Дверь Д-08.1",
+      "level": "План на отм. 0,000",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_АР_R23",
+        "elementId": 5956405
+      }
+    },
+    "OBJ1TEST_DOOR_0005": {
+      "name": "Дверь Д-02 EI60",
+      "level": "План на отм. 0,000",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_АР_R23",
+        "elementId": 10122646
+      }
+    },
+    "OBJ1TEST_DOOR_0006": {
+      "name": "Дверь витражная двойная ДВ-3",
+      "level": "План на отм. 0,000",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_АР_R23",
+        "elementId": 7652504
+      }
+    },
+    "OBJ1TEST_DOOR_0007": {
+      "name": "Дверь витражная одинарная",
+      "level": "План на отм. 0,000",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_АР_R23",
+        "elementId": 5966987
+      }
+    },
+    "OBJ1TEST_DOOR_0008": {
+      "name": "Дверь витражная одинарная",
+      "level": "План на отм. 0,000",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_АР_R23",
+        "elementId": 6293744
+      }
+    },
+    "OBJ1TEST_EXITBTN_0001": {
+      "name": "Кнопка выхода",
+      "level": "План на отм. 0,000",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_СС_R23_EvgenyLipay",
+        "elementId": 3167835
+      }
+    },
+    "OBJ1TEST_FIREBTN_0001": {
+      "name": "Устройство дистанционного пуска УДП513-3АМ",
+      "level": "",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_СС_R23_EvgenyLipay",
+        "elementId": 3999785
+      }
+    },
+    "OBJ1TEST_FIREBTN_0002": {
+      "name": "Устройство дистанционного пуска УДП513-3АМ",
+      "level": "",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_СС_R23_EvgenyLipay",
+        "elementId": 3994333
+      }
+    },
+    "OBJ1TEST_FIREDET_0001": {
+      "name": "Извещатель пожарный ручной ИПР513-3АМ",
+      "level": "",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_СС_R23_EvgenyLipay",
+        "elementId": 904807
+      }
+    },
+    "OBJ1TEST_FIREDET_0002": {
+      "name": "Извещатель пожарный ручной ИПР513-3АМ",
+      "level": "",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_СС_R23_EvgenyLipay",
+        "elementId": 3999914
+      }
+    },
+    "OBJ1TEST_FIREDET_0003": {
+      "name": "Извещатель пожарный ДИП-34А-04",
+      "level": "",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_СС_R23_EvgenyLipay",
+        "elementId": 4937311
+      }
+    },
+    "OBJ1TEST_FIREDET_0004": {
+      "name": "Извещатель пожарный ДИП-34А-04",
+      "level": "",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_СС_R23_EvgenyLipay",
+        "elementId": 3983637
+      }
+    },
+    "OBJ1TEST_KEYBOX_0001": {
+      "name": "Шкаф хранения ключей AAM-K",
+      "level": "",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_СС_R23_EvgenyLipay",
+        "elementId": 6451496
+      }
+    },
+    "OBJ1TEST_KIOSK_0001": {
+      "name": "Стойка саморегистрации PassOffice",
+      "level": "",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_СС_R23_EvgenyLipay",
+        "elementId": 6446123
+      }
+    },
+    "OBJ1TEST_LOCK_0001": {
+      "name": "Замок электромагнитный AL-400",
+      "level": "План на отм. 0,000",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_СС_R23_EvgenyLipay",
+        "elementId": 3167837
+      }
+    },
+    "OBJ1TEST_MOTION_0001": {
+      "name": "Извещатель Optex FLX-S-ST",
+      "level": "",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_СС_R23_EvgenyLipay",
+        "elementId": 1140932
+      }
+    },
+    "OBJ1TEST_PANIC_0001": {
+      "name": "Извещатель охранный ручной Астра-321",
+      "level": "",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_СС_R23_EvgenyLipay",
+        "elementId": 5261544
+      }
+    },
+    "OBJ1TEST_READER_0001": {
+      "name": "Считыватель Elsys-SW78-MF",
+      "level": "План на отм. 0,000",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_СС_R23_EvgenyLipay",
+        "elementId": 3167174
+      }
+    },
+    "OBJ1TEST_READER_0002": {
+      "name": "Считыватель Elsys-SW78-MF",
+      "level": "План на отм. 0,000",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_СС_R23_EvgenyLipay",
+        "elementId": 3167359
+      }
+    },
+    "OBJ1TEST_READER_0003": {
+      "name": "Считыватель Elsys-SW78-MF",
+      "level": "План на отм. 0,000",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_СС_R23_EvgenyLipay",
+        "elementId": 3167549
+      }
+    },
+    "OBJ1TEST_READER_0004": {
+      "name": "Считыватель Elsys-SW78-MF",
+      "level": "План на отм. 0,000",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_СС_R23_EvgenyLipay",
+        "elementId": 3167834
+      }
+    },
+    "OBJ1TEST_RELEASE_0001": {
+      "name": "Разблокировка двери ST-ER115",
+      "level": "План на отм. 0,000",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_СС_R23_EvgenyLipay",
+        "elementId": 3167836
+      }
+    },
+    "OBJ1TEST_ROOM_0001": {
+      "name": "Помещение",
+      "level": "План на отм. 0,000",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_АР_R23",
+        "elementId": 5969567
+      }
+    },
+    "OBJ1TEST_ROOM_0002": {
+      "name": "Помещение",
+      "level": "План на отм. 0,000",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_АР_R23",
+        "elementId": 5969584
+      }
+    },
+    "OBJ1TEST_ROOM_0003": {
+      "name": "Помещение",
+      "level": "План на отм. 0,000",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_АР_R23",
+        "elementId": 5969680
+      }
+    },
+    "OBJ1TEST_ROOM_0004": {
+      "name": "Помещение",
+      "level": "План на отм. 0,000",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_АР_R23",
+        "elementId": 5969689
+      }
+    },
+    "OBJ1TEST_ROOM_0005": {
+      "name": "Помещение",
+      "level": "План на отм. 0,000",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_АР_R23",
+        "elementId": 5969695
+      }
+    },
+    "OBJ1TEST_ROOM_0006": {
+      "name": "Помещение",
+      "level": "План на отм. 0,000",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_АР_R23",
+        "elementId": 5969701
+      }
+    },
+    "OBJ1TEST_TURNSTILE_0001": {
+      "name": "Турникет ST-11",
+      "level": "План на отм. 0,000",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_СС_R23_EvgenyLipay",
+        "elementId": 4596196
+      }
+    },
+    "OBJ1TEST_WICKET_0001": {
+      "name": "Калитка WMD-06",
+      "level": "План на отм. 0,000",
+      "rooms": [],
+      "links": {},
+      "externalId": null,
+      "ifcGuid": null,
+      "revit": {
+        "model": "Объект_СС_R23_EvgenyLipay",
+        "elementId": 4660131
+      }
+    }
+  }
+}

@@ -5604,6 +5604,87 @@
         "readOnlyHint": false
       },
       "timeoutSeconds": 600
+    },
+    {
+      "name": "assign_sm_ids",
+      "title": "Assign SM_ID for monitoring",
+      "description": "Assigns unique monitoring IDs (parameter ARBM_SM_ID, format OBJECT_TYPE_NNNN, e.g. OBJ1TEST_DOOR_0001) to levels (building stories), rooms, doors and security/low-current devices. Targets: ids, else categories of a view, else the current selection. Existing IDs are never changed; only copies of an element get a new number. Keys for devices come from rules per 'family : type' (stored in the project); levels, rooms and doors have default keys. On write the plugin binds the shared parameter to all SM categories if needed. dryRun defaults to true: show the preview and get the user's confirmation before calling with dryRun=false. Undoable in Revit (one Ctrl+Z).",
+      "timeoutSeconds": 600,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Element ids."
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Category names or OST_ ids taken from the view; OST_Levels takes all building-story levels."
+          },
+          "view": {
+            "type": "string",
+            "description": "View name or id for categories; default is the active view."
+          },
+          "objectCode": {
+            "type": "string",
+            "description": "Object code (A-Z, 0-9). Omitted = stored in the project."
+          },
+          "rules": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Map 'family : type' -> key: LEVEL, ROOM, DOOR, READER, CTRL, CABINET, TERMINAL, CAMERA, FIREDET, MOTION, CONTACT, SENSOR, EXITBTN (exit button), RELEASE (emergency door release), FIREBTN (fire remote start button), PANIC (panic button), LOCK (electric lock), KEYBOX (key storage cabinet), KIOSK (self-registration stand), TURNSTILE (specialty equipment, security devices, generic models; one ID per element), WICKET (doors, specialty equipment, generic models). Doors accept only DOOR (default) or WICKET. Stored in the project on write."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": true,
+            "description": "true = preview (default); false = write."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "check_sm_ids",
+      "title": "Check SM_ID",
+      "description": "Read-only check of monitoring IDs (ARBM_SM_ID): duplicates across the model and loaded links, wrong format, key that does not match the type rule, and elements without ID. Empty IDs are looked for in ids, or in categories of a view, or in all SM categories of the active view plus building-story levels.",
+      "timeoutSeconds": 600,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Elements to check for an empty ID."
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Category names or OST_ ids taken from the view."
+          },
+          "view": {
+            "type": "string",
+            "description": "View name or id for categories; default is the active view."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
     }
   ]
 }

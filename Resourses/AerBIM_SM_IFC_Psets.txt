@@ -1,0 +1,2 @@
+PropertySet:	SM	I	IfcProduct
+	ARBM_SM_ID	Text	ARBM_SM_ID

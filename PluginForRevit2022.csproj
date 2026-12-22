@@ -184,6 +184,11 @@
     <Compile Include="Core\MepSpacingOperations.cs" />
     <Compile Include="Core\ModelInsightOperations.cs" />
     <Compile Include="Core\OpsCommon.cs" />
+    <Compile Include="Core\SmId\SmIdRules.cs" />
+    <Compile Include="Core\SmId\SmIdStore.cs" />
+    <Compile Include="Core\SmId\SmIdOperations.cs" />
+    <Compile Include="UI\SmIdWindows.cs" />
+    <Compile Include="CmdSmId.cs" />
     <Compile Include="Core\RevitTransactions.cs" />
     <Compile Include="Core\Rounding.cs" />
     <Compile Include="Core\NaturalOrder.cs" />
@@ -332,6 +337,14 @@
     <None Include="packages.config" />
     <Content Include="Resourses\ARBM_ФОП_2026_v1.1_КЖ.txt">
       <Link>ARBM_ФОП_2026_v1.1_КЖ.txt</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resourses\AerBIM_SM_Parameters.txt">
+      <Link>AerBIM_SM_Parameters.txt</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resourses\AerBIM_SM_IFC_Psets.txt">
+      <Link>AerBIM_SM_IFC_Psets.txt</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>

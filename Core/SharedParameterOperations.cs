@@ -443,8 +443,10 @@ namespace PluginForRevit2022.Core
                 ElementBinding binding = isInstance
                     ? (ElementBinding)app.Create.NewInstanceBinding(merged)
                     : app.Create.NewTypeBinding(merged);
-                bool inserted = definition.GUID == new Guid(PluginParameterCheck.AddressCountGuid)
-                    ? ReinsertAddressCount(doc, existing, binding, definition.GUID)
+                // ReInsert сбрасывает «разные значения в группах» и может выровнять значения: такие параметры
+                // (и число адресов) привязываются с сохранением и сверкой значений.
+                bool inserted = existing.Definition.VariesAcrossGroups || definition.GUID == new Guid(PluginParameterCheck.AddressCountGuid)
+                    ? ReinsertKeepValues(doc, existing, binding, definition.GUID)
                     : RevitCompat.ReInsertKeepGroup(doc.ParameterBindings, existing.Definition, binding);
                 if (!inserted)
                 {
@@ -480,26 +482,24 @@ namespace PluginForRevit2022.Core
             return item;
         }
 
-        private static bool ReinsertAddressCount(Document doc, ProjectParameterInfo existing, ElementBinding binding, Guid guid)
+        private static bool ReinsertKeepValues(Document doc, ProjectParameterInfo existing, ElementBinding binding, Guid guid)
         {
+            bool varies = existing.Definition.VariesAcrossGroups;
             var categoryIds = existing.Binding.Categories.Cast<Category>().Select(category => category.Id).ToList();
-            var saved = new Dictionary<ElementId, int>();
+            var saved = new Dictionary<ElementId, object>();
             if (categoryIds.Count > 0)
             {
                 var elements = new FilteredElementCollector(doc).WherePasses(new ElementMulticategoryFilter(categoryIds));
                 foreach (Element element in elements.WhereElementIsNotElementType())
                 {
                     Parameter parameter = element.get_Parameter(guid);
-                    if (parameter == null || !parameter.HasValue) continue;
-                    if (parameter.StorageType != StorageType.Integer)
-                        throw new InvalidOperationException($"Элемент ID {element.Id}: «{PluginParameterCheck.AddressCountName}» должен быть целым числом.");
-                    saved.Add(element.Id, parameter.AsInteger());
+                    if (parameter != null) saved.Add(element.Id, RawValue(parameter));
                 }
             }
 
             using (var update = new SubTransaction(doc))
             {
-                update.Start();
+                RevitTransactions.Start(update);
                 if (!RevitCompat.ReInsertKeepGroup(doc.ParameterBindings, existing.Definition, binding))
                 {
                     update.RollBack();
@@ -507,15 +507,53 @@ namespace PluginForRevit2022.Core
                 }
 
                 doc.Regenerate();
+                if (varies)
+                {
+                    InternalDefinition definition = SharedParameterElement.Lookup(doc, guid).GetDefinition();
+                    if (!definition.VariesAcrossGroups) definition.SetAllowVaryBetweenGroups(doc, true);
+                    doc.Regenerate();
+                    foreach (var value in saved)
+                    {
+                        Parameter parameter = doc.GetElement(value.Key)?.get_Parameter(guid);
+                        if (parameter != null && !parameter.IsReadOnly && !Equals(RawValue(parameter), value.Value))
+                            SetRaw(parameter, value.Value);
+                    }
+                    doc.Regenerate();
+                }
+
                 foreach (var value in saved)
                 {
                     Parameter parameter = doc.GetElement(value.Key)?.get_Parameter(guid);
-                    if (parameter != null && parameter.HasValue && parameter.StorageType == StorageType.Integer &&
-                        parameter.AsInteger() == value.Value) continue;
+                    if (parameter != null && Equals(RawValue(parameter), value.Value)) continue;
                     update.RollBack();
-                    throw new InvalidOperationException($"Элемент ID {value.Key}: расширение привязки изменило бы «{PluginParameterCheck.AddressCountName}». Изменения отменены.");
+                    throw new InvalidOperationException($"Элемент ID {value.Key}: расширение привязки изменило бы «{existing.Name}». Изменения отменены.");
                 }
-                return update.Commit() == TransactionStatus.Committed;
+                RevitTransactions.CommitOrThrow(update);
+                return true;
+            }
+        }
+
+        /// <summary>Значение без форматирования; отсутствующее и пустая строка равны.</summary>
+        private static object RawValue(Parameter parameter)
+        {
+            switch (parameter.StorageType)
+            {
+                case StorageType.String: return parameter.AsString() ?? "";
+                case StorageType.Integer: return parameter.HasValue ? (object)parameter.AsInteger() : null;
+                case StorageType.Double: return parameter.HasValue ? (object)parameter.AsDouble() : null;
+                case StorageType.ElementId: return parameter.HasValue ? parameter.AsElementId() : null;
+                default: return null;
+            }
+        }
+
+        private static void SetRaw(Parameter parameter, object value)
+        {
+            switch (value)
+            {
+                case string text: parameter.Set(text); break;
+                case int number: parameter.Set(number); break;
+                case double real: parameter.Set(real); break;
+                case ElementId id: parameter.Set(id); break;
             }
         }
 

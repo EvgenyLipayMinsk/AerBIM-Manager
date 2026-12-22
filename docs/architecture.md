@@ -63,11 +63,15 @@ Archive/               старый код
 | Кабельный журнал | `GuardJournalAps`, `GuardJournalSecurityAll`, `GuardJournalSecurityByParam`, `GuardJournalSouye` | `Core/CableJournal/Commands/` |
 | Маркировка | `GuardMarkDevices`, `GuardLineManager`, добавить и удалить устройство, настройки | `CmdMarkDevices.cs`, `CmdLineManager.cs`, `CmdDeviceLine.cs`, `CmdMarkingSettings.cs` |
 | Размещение | `GuardPlaceDetectors` | `CmdPlaceDetectors.cs` |
+| Конвертация для СМ | `GuardSmIdAssign`, `GuardSmIdCheck` | `CmdSmId.cs`, `UI/SmIdWindows.cs`, `Core/SmId/` |
 | Коллизии | `CmdClashNavigator` | `CmdClashes.cs`, `UI/ClashNavigatorWindow.cs` |
 | Поддержка | инструкции, сохранить лог | `CmdInstructions.cs`, `CmdSaveLog.cs` |
 | MCP | `CmdMcpToggle`, `CmdMcpReset` | `CmdMcp.cs` |
 
 ## Главные цепочки вызовов
+
+- SM_ID (спецификация `docs/sm-id-spec.md`): кнопки и MCP `assign_sm_ids`, `check_sm_ids` → `Core/SmId/SmIdOperations` (отбор, план, запись, проверка, CSV) → `SmIdStore` (параметр `ARBM_SM_ID` из `Resourses/AerBIM_SM_Parameters.txt`, настройки и счётчики в DataStorage, UniqueId владельца на элементе) и `SmIdRules` (формат, ключи по категориям, номера, повторы; без Revit API).
+- Параметры с «разными значениями в группах» при расширении привязки проходят через `SharedParameterOperations.ReinsertKeepValues`: значения сохраняются, настройка возвращается, при расхождении откат.
 
 Все `Guard*`: `GuardedCommand<T>` → `MarkingSettings.ModelScope` (и проверка параметров) → команда `T`.
 `RibbonCommand` пишет начало и один из исходов команды ленты: успех, отмена, отказ, незафиксированная транзакция или сбой.
@@ -225,6 +229,7 @@ Archive/               старый код
 | Excel, граф трасс, шахты | `Tests\CableJournalForms\run-smoke.ps1` | собранный `Release R2022` |
 | Коллизии: скриншоты, сравнение | `Tests\ClashScreenshots\run-smoke.ps1` | собранный `Release R2022` |
 | MCP-диагностика | `Tests\McpDiagnostics\run-smoke.ps1` | сборка и установленный Revit 2022 |
+| Ядро SM_ID | `Tests\SmId\run-smoke.ps1` | только Visual Studio (без Revit) |
 | Схемы MCP | `node Tests\McpDiagnostics\schema-smoke.mjs <полный путь к репозиторию>` | `npm install` в `McpServer` |
 
 `GraphSmoke` вырезает куски `RouteLengthCalculator.cs` и `CableWalk.cs` регулярными выражениями: после переименований там проверь скрипт.

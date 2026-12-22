@@ -44,6 +44,10 @@ namespace PluginForRevit2022.Mcp
             });
             Register("add_shared_parameters", AddSharedParameters);
 
+            // SM_ID для системы мониторинга
+            Register("assign_sm_ids", AssignSmIds);
+            Register("check_sm_ids", CheckSmIds);
+
             // Листы и виды
             Register("list_sheets", ListSheets);
             Register("list_title_blocks", (app, args) =>
@@ -731,6 +735,42 @@ namespace PluginForRevit2022.Mcp
                 McpLog.Info($"Удалён параметр проекта «{target.Name}» (id {target.Id})");
             }
             return result;
+        }
+
+        // ---------- SM_ID ----------
+
+        private static object AssignSmIds(UIApplication app, McpArgs args)
+        {
+            Document doc = ActiveProject(app);
+            var request = new SmIdRequest
+            {
+                Ids = SmTargets(app, doc, args, false),
+                ObjectCode = args.String("objectCode"),
+                Rules = args.StringMap("rules"),
+                DryRun = args.Bool("dryRun") ?? true,
+            };
+            return SmIdOperations.Apply(doc, app.Application, request).ToDictionary();
+        }
+
+        private static object CheckSmIds(UIApplication app, McpArgs args)
+        {
+            Document doc = ActiveProject(app);
+            return SmIdOperations.Check(doc, SmTargets(app, doc, args, true)).ToDictionary();
+        }
+
+        /// <summary>ids, иначе категории вида, иначе выделение; для проверки без них — все категории вида и уровни.</summary>
+        private static List<ElementId> SmTargets(UIApplication app, Document doc, McpArgs args, bool wholeViewByDefault)
+        {
+            List<long> ids = Ids(args, "ids");
+            if (ids.Count > 0) return ids.Select(RevitIds.ToElementId).ToList();
+            List<string> categories = args.StringList("categories");
+            if (categories.Count == 0 && !wholeViewByDefault)
+            {
+                List<ElementId> selected = ActiveUIDocument(app).Selection.GetElementIds().ToList();
+                if (selected.Count > 0) return selected;
+                throw new ArgumentException("Укажите ids или categories либо выделите элементы в Revit.");
+            }
+            return SmIdOperations.Targets(doc, OpsCommon.ViewOrActive(doc, args.String("view")), SmIdOperations.ResolveCategories(doc, categories));
         }
 
         // ---------- ФОП ----------
