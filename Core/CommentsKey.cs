@@ -1,7 +1,7 @@
 using System;
 using Autodesk.Revit.DB;
 
-namespace PluginForRevit2022.Core
+namespace AerBIM.Manager.Core
 {
     /// <summary>
     /// «Комментарии» — ключ линии и системы. Единое правило сравнения: без пробелов по краям

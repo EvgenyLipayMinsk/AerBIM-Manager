@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace PluginForRevit2022.Core.Piping
+namespace AerBIM.Manager.Core.Piping
 {
     internal static class PipeConnectionMath
     {

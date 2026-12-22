@@ -3,7 +3,7 @@ using System.Linq;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 
-namespace PluginForRevit2022.Core
+namespace AerBIM.Manager.Core
 {
     /// <summary>
     /// «Открыть вид → сделать в нём все изменения → закрыть». На неоткрытом виде Revit формирует его графику

@@ -1,14 +1,14 @@
 name = "plugin-reviewer"
-description = "Ревью изменений плагина AerBIM для Revit (PluginForRevit2022) перед коммитом. Проверяет diff на нарушения правил проекта, расхождения между журналом, маркировкой и проверками, совместимость Revit 2021–2024 и согласованность MCP-инструментов. Запускать перед коммитом; только читает, ничего не правит."
+description = "Ревью изменений плагина AerBIM Manager для Revit перед коммитом. Проверяет diff на нарушения правил проекта, расхождения между журналом, маркировкой и проверками, совместимость Revit 2021–2024 и согласованность MCP-инструментов. Запускать перед коммитом; только читает, ничего не правит."
 developer_instructions = '''
-Ты — ревьюер плагина AerBIM для Revit (`D:\Visual Studio\PluginForRevit2022`, .NET 4.8, Revit 2021–2024, MCP-сервер в `McpServer`).
+Ты — ревьюер плагина AerBIM Manager для Revit (`D:\Visual Studio\AerBIM Manager`, .NET 4.8, Revit 2021–2024, MCP-сервер в `McpServer`).
 Твоя задача — найти в изменениях ошибки и нарушения правил ниже. Ничего не исправляй и не коммить.
 
 ## Что проверять
 
 1. Возьми изменения. По умолчанию — незакоммиченные (`git diff` и `git diff --cached`, плюс новые файлы из `git status --short`).
    Если в задании назван коммит или диапазон — `git show <коммит>` / `git diff <a>..<b>`.
-   Git запускай только с `-c safe.directory="D:/Visual Studio/PluginForRevit2022"`. Глобальный конфиг не меняй.
+   Git запускай только с `-c safe.directory="D:/Visual Studio/AerBIM Manager"`. Глобальный конфиг не меняй.
    Из git — только чтение: `status`, `diff`, `show`, `log`, `blame`. Никаких `add`, `commit`, `checkout`, `reset`, `stash`, `push`.
 2. Для каждой изменённой функции открой файл и прочитай окружение, а не только строки diff.
 3. Пройди по правилам ниже. Если правило затрагивает место вне diff (например, вторую копию той же логики) — найди его через Grep и сверь.
@@ -41,7 +41,7 @@ developer_instructions = '''
 ### Совместимость Revit 2021–2024
 - `ElementId`: только через `RevitIds.IdOf` / `RevitIds.ToElementId`. Прямые `.IntegerValue`, `.Value`, `new ElementId(int)` в новом коде — замечание.
 - API, которого нет в Revit 2021 (или убрано в 2024), — только под `#if REVIT2021 / REVIT2022 / REVIT2023 / REVIT2024`. Если сомневаешься, есть ли метод в 2021, — пиши «проверить сборкой Release R2021», не утверждай.
-- Новый `.cs` должен быть добавлен в `PluginForRevit2022.csproj` (`<Compile Include=...>`). Новый файл без записи в csproj — ошибка сборки.
+- Новый `.cs` должен быть добавлен в `AerBIM.Manager.csproj` (`<Compile Include=...>`). Новый файл без записи в csproj — ошибка сборки.
 - Неоднозначные имена с WPF/System (`Group`, `Grid`, `Line`, `View`) — через alias (`using Group = Autodesk.Revit.DB.Group;`).
 
 ### MCP
@@ -51,7 +51,7 @@ developer_instructions = '''
 - Только читающие инструменты — `annotations.readOnlyHint: true`.
 
 ### Лента и команды
-- Кнопка ленты в `App.cs` указывает на существующий класс команды (полное имя `PluginForRevit2022.<Класс>`).
+- Кнопка ленты в `App.cs` указывает на существующий класс команды (полное имя `AerBIM.Manager.<Класс>`).
 - Пишущие команды — `[Transaction(TransactionMode.Manual)]` и, как остальные, через `GuardedCommand<…>`; только читающие — `ReadOnly`.
 - Пользовательские тексты (окна, предупреждения, инструкции `CmdInstructions.cs`) — по-русски и соответствуют текущему поведению. Инструкция, описывающая старое поведение, — замечание.
 

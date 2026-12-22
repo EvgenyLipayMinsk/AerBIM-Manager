@@ -5,7 +5,7 @@ using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Architecture;
 using Autodesk.Revit.DB.Mechanical;
 
-namespace PluginForRevit2022.Core
+namespace AerBIM.Manager.Core
 {
     internal sealed class RoomQuery
     {

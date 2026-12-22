@@ -110,7 +110,7 @@
 
 - `diagnose_pipe_connections`, `connect_pipes`, `connect_sprinklers` регистрируем в `Mcp/McpCommandExecutor.cs` рядом с `tag_pipes`, передаём `ActiveUIDocument(app).Selection.GetElementIds()`.
 - Описания добавляем в `McpServer/tools.json`: на английском, коротко, с параметрами и значениями по умолчанию. В описании записывающих команд укажи порядок: сначала `diagnose_pipe_connections`, потом `connect_pipes`, потом `connect_sprinklers`.
-- Новые `.cs` добавляем в `PluginForRevit2022.csproj`. В `docs/architecture.md` описываем модуль и связь с `PipeRuns`.
+- Новые `.cs` добавляем в `AerBIM.Manager.csproj`. В `docs/architecture.md` описываем модуль и связь с `PipeRuns`.
 
 ## Проверки
 

@@ -103,7 +103,7 @@
 - `ElementId` только через `RevitIds`. Код, зависящий от версии, только в `Core/RevitCompat.cs`. Параметры писать через `RevitText.TrySet`, «Комментарии» не затирать пустым.
 - Любое изменение модели в Transaction со статусом, без вложенных транзакций. MCP: `dryRun=true` по умолчанию; новый инструмент — `McpCommandExecutor.cs` + `tools.json`.
 - Исключения не глотать: причина в `PluginLog` или в сообщении. Решение общее, без подгонки под тестовую модель.
-- Новый `.cs` добавить в `PluginForRevit2022.csproj`. При новом модуле обновить `docs/architecture.md`.
+- Новый `.cs` добавить в `AerBIM.Manager.csproj`. При новом модуле обновить `docs/architecture.md`.
 
 ## Порядок работы и запреты
 
@@ -173,7 +173,7 @@
 - `ElementId` только через `RevitIds`. Код, зависящий от версии, только в `Core/RevitCompat.cs`. Параметры писать через `RevitText.TrySet`, «Комментарии» не затирать пустым.
 - Любое изменение модели в Transaction со статусом, без вложенных транзакций. MCP: `dryRun=true` по умолчанию; новый инструмент — `McpCommandExecutor.cs` + `tools.json`.
 - Исключения не глотать: причина в `PluginLog` или в сообщении. Решение общее, без подгонки под тестовую модель.
-- Новый `.cs` добавить в `PluginForRevit2022.csproj`. При новом модуле обновить `docs/architecture.md`.
+- Новый `.cs` добавить в `AerBIM.Manager.csproj`. При новом модуле обновить `docs/architecture.md`.
 
 ## Порядок работы и запреты
 
@@ -229,7 +229,7 @@ Smoke (в `Tests\CableJournalForms\FormSmoke.cs` или отдельный): `Т
 - `ElementId` только через `RevitIds`. Код, зависящий от версии, только в `Core/RevitCompat.cs`. Параметры писать через `RevitText.TrySet`, «Комментарии» не затирать пустым.
 - Любое изменение модели в Transaction со статусом, без вложенных транзакций. MCP: `dryRun=true` по умолчанию; новый инструмент — `McpCommandExecutor.cs` + `tools.json`.
 - Исключения не глотать: причина в `PluginLog` или в сообщении. Решение общее, без подгонки под тестовую модель.
-- Новый `.cs` добавить в `PluginForRevit2022.csproj`. При новом модуле обновить `docs/architecture.md`.
+- Новый `.cs` добавить в `AerBIM.Manager.csproj`. При новом модуле обновить `docs/architecture.md`.
 
 ## Порядок работы и запреты
 
@@ -283,7 +283,7 @@ Revit не читает `.config` надстройки, поэтому `bindingR
 - `ElementId` только через `RevitIds`. Код, зависящий от версии, только в `Core/RevitCompat.cs`. Параметры писать через `RevitText.TrySet`, «Комментарии» не затирать пустым.
 - Любое изменение модели в Transaction со статусом, без вложенных транзакций. MCP: `dryRun=true` по умолчанию; новый инструмент — `McpCommandExecutor.cs` + `tools.json`.
 - Исключения не глотать: причина в `PluginLog` или в сообщении. Решение общее, без подгонки под тестовую модель.
-- Новый `.cs` добавить в `PluginForRevit2022.csproj`. При новом модуле обновить `docs/architecture.md`.
+- Новый `.cs` добавить в `AerBIM.Manager.csproj`. При новом модуле обновить `docs/architecture.md`.
 
 ## Порядок работы и запреты
 
@@ -339,7 +339,7 @@ Revit не читает `.config` надстройки, поэтому `bindingR
 - `ElementId` только через `RevitIds`. Код, зависящий от версии, только в `Core/RevitCompat.cs`. Параметры писать через `RevitText.TrySet`, «Комментарии» не затирать пустым.
 - Любое изменение модели в Transaction со статусом, без вложенных транзакций. MCP: `dryRun=true` по умолчанию; новый инструмент — `McpCommandExecutor.cs` + `tools.json`.
 - Исключения не глотать: причина в `PluginLog` или в сообщении. Решение общее, без подгонки под тестовую модель.
-- Новый `.cs` добавить в `PluginForRevit2022.csproj`. При новом модуле обновить `docs/architecture.md`.
+- Новый `.cs` добавить в `AerBIM.Manager.csproj`. При новом модуле обновить `docs/architecture.md`.
 
 ## Порядок работы и запреты
 
@@ -406,7 +406,7 @@ Revit не читает `.config` надстройки, поэтому `bindingR
 - `ElementId` только через `RevitIds`. Код, зависящий от версии, только в `Core/RevitCompat.cs`. Параметры писать через `RevitText.TrySet`, «Комментарии» не затирать пустым.
 - Любое изменение модели в Transaction со статусом, без вложенных транзакций. MCP: `dryRun=true` по умолчанию; новый инструмент — `McpCommandExecutor.cs` + `tools.json`.
 - Исключения не глотать: причина в `PluginLog` или в сообщении. Решение общее, без подгонки под тестовую модель.
-- Новый `.cs` добавить в `PluginForRevit2022.csproj`. При новом модуле обновить `docs/architecture.md`.
+- Новый `.cs` добавить в `AerBIM.Manager.csproj`. При новом модуле обновить `docs/architecture.md`.
 
 ## Порядок работы и запреты
 
@@ -458,7 +458,7 @@ Revit не читает `.config` надстройки, поэтому `bindingR
 - `ElementId` только через `RevitIds`. Код, зависящий от версии, только в `Core/RevitCompat.cs`. Параметры писать через `RevitText.TrySet`, «Комментарии» не затирать пустым.
 - Любое изменение модели в Transaction со статусом, без вложенных транзакций. MCP: `dryRun=true` по умолчанию; новый инструмент — `McpCommandExecutor.cs` + `tools.json`.
 - Исключения не глотать: причина в `PluginLog` или в сообщении. Решение общее, без подгонки под тестовую модель.
-- Новый `.cs` добавить в `PluginForRevit2022.csproj`. При новом модуле обновить `docs/architecture.md`.
+- Новый `.cs` добавить в `AerBIM.Manager.csproj`. При новом модуле обновить `docs/architecture.md`.
 
 ## Порядок работы и запреты
 
@@ -491,7 +491,7 @@ Revit не читает `.config` надстройки, поэтому `bindingR
 3. Правила:
    - R1 `ElementId`: нет `.IntegerValue`, `ElementId`-овского `.Value` (`Id.Value`, `ElementId…​.Value`), `new ElementId(` с числом — кроме `Core/RevitIds.cs` и `Core/RevitCompat.cs`. **Известные нарушения после аудита:** 7 мест `IntegerValue` в `RouteLengthCalculator.cs` (~575–710, функции уровней, под `#if REVIT2021 || REVIT2022 || REVIT2023`) — перевести на `RevitIds.IdOf`, `#if` убрать; поведение не менять, прогнать `Tests\CableJournalForms\run-smoke.ps1` (GraphSmoke вырезает куски RLC регулярками — проверь скрипт). Подбери регулярки так, чтобы `Nullable.Value`/`KeyValuePair.Value` не давали ложных срабатываний; ложные — в исключения.
    - R2 `#if`/`#elif` с `REVIT`/версией — только в `Core/RevitCompat.cs` и `Core/RevitIds.cs`.
-   - R3 каждый `*.cs` из области есть в `<Compile Include>` `PluginForRevit2022.csproj`, и каждый `Compile Include` существует на диске.
+   - R3 каждый `*.cs` из области есть в `<Compile Include>` `AerBIM.Manager.csproj`, и каждый `Compile Include` существует на диске.
    - R4 множество имён MCP-инструментов в `Mcp/McpCommandExecutor.cs` (`Register(...)`) совпадает с `McpServer/tools.json` (`name`), разница печатается в обе стороны.
    - R5 нет `.Commit();` / `.Assimilate();` без проверки статуса вне `Core/RevitTransactions.cs`. **Известные нарушения:** `RouteLengthCalculator.cs` ~2641, ~2982, ~4181 — отладочные `VisualizeGap`, `VisualizeGraph`, `VisualizeGraphWithCircles` и `TestVisualizeFullGraph`. Аудит подтвердил, что это мёртвый код (не вызывается). Удалить эти четыре метода (проверь `rg` по всему репозиторию, включая `Tests/`), а не вносить в исключения.
    - R6 нет `Math.Ceiling`/`Math.Round` в `Core/CableJournal/**` и в `*Journal*`/`*Cable*` вне `Core/Rounding.cs` (после ideas-01). `Math.Round` где угодно — только с явным `MidpointRounding`.
@@ -517,7 +517,7 @@ Revit не читает `.config` надстройки, поэтому `bindingR
 - `ElementId` только через `RevitIds`. Код, зависящий от версии, только в `Core/RevitCompat.cs`. Параметры писать через `RevitText.TrySet`, «Комментарии» не затирать пустым.
 - Любое изменение модели в Transaction со статусом, без вложенных транзакций. MCP: `dryRun=true` по умолчанию; новый инструмент — `McpCommandExecutor.cs` + `tools.json`.
 - Исключения не глотать: причина в `PluginLog` или в сообщении. Решение общее, без подгонки под тестовую модель.
-- Новый `.cs` добавить в `PluginForRevit2022.csproj`. При новом модуле обновить `docs/architecture.md`.
+- Новый `.cs` добавить в `AerBIM.Manager.csproj`. При новом модуле обновить `docs/architecture.md`.
 
 ## Порядок работы и запреты
 

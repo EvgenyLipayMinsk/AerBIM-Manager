@@ -10,10 +10,10 @@ using Autodesk.Revit.DB.Events;
 using Autodesk.Revit.UI;
 using Autodesk.Revit.UI.Events;
 using Autodesk.Revit.UI.Selection;
-using PluginForRevit2022.Core;
+using AerBIM.Manager.Core;
 using View = Autodesk.Revit.DB.View;
 
-namespace PluginForRevit2022.UI
+namespace AerBIM.Manager.UI
 {
     internal sealed class ManualMarkingWindow : Window
     {
@@ -372,7 +372,7 @@ namespace PluginForRevit2022.UI
                     Refresh(_choices.Count - 1);
                 }
             }
-            catch (Autodesk.Revit.Exceptions.OperationCanceledException repositoryRuleException) {  PluginForRevit2022.Core.PluginLog.Info("ManualMarkingWindow.handled", repositoryRuleException.Message); }
+            catch (Autodesk.Revit.Exceptions.OperationCanceledException repositoryRuleException) {  AerBIM.Manager.Core.PluginLog.Info("ManualMarkingWindow.handled", repositoryRuleException.Message); }
             finally { if (!_closed && IsOriginal(ui)) ResetSelection(ui); }
             if (!_closed) SetReadyStatus();
         }

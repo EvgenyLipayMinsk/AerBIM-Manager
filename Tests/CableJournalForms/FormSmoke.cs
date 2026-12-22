@@ -210,7 +210,7 @@ class FormSmoke
             Console.WriteLine("PASS: existing template validation and overwrite protection");
             ApsRangeLabels(args[1], standard, legacy);
 
-            var failureType = typeof(CableRecord).Assembly.GetType("PluginForRevit2022.Core.TunnelFailure", true);
+            var failureType = typeof(CableRecord).Assembly.GetType("AerBIM.Manager.Core.TunnelFailure", true);
             object failure = Activator.CreateInstance(failureType, true);
             failureType.GetProperty("FromDeviceId").SetValue(failure, 31L);
             failureType.GetProperty("ToDeviceId").SetValue(failure, 32L);

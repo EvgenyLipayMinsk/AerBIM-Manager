@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace PluginForRevit2022.Core.Annotations
+namespace AerBIM.Manager.Core.Annotations
 {
     /// <summary>Прямоугольник в координатах вида (вправо, вверх), в футах. Не зависит от Revit API.</summary>
     internal sealed class ViewBox

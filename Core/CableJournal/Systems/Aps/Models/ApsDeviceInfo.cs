@@ -156,7 +156,7 @@ namespace ARBM.CableJournalExporter.Models
         /// </summary>
         public int DeviceNumberInLine { get; set; }
         public int AddressCount { get; set; } = 1;
-        public string AddressLabel => PluginForRevit2022.Core.ApsAddressBlock.Label(DeviceNumberInLine, AddressCount);
+        public string AddressLabel => AerBIM.Manager.Core.ApsAddressBlock.Label(DeviceNumberInLine, AddressCount);
 
         /// <summary>
         /// Номер Зоны контроля пожарной сигнализации (ЗКПС), к которой принадлежит устройство.

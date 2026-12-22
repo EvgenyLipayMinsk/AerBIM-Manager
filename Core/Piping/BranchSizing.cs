@@ -6,7 +6,7 @@ using System.Web.Script.Serialization;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.ExtensibleStorage;
 
-namespace PluginForRevit2022.Core.Piping
+namespace AerBIM.Manager.Core.Piping
 {
     /// <summary>Строка гидравлической таблицы: число оросителей на участке рядка → Ду.</summary>
     internal sealed class BranchSizingRow

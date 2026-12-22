@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 
-namespace PluginForRevit2022.Core
+namespace AerBIM.Manager.Core
 {
     internal static class DiagnosticFiles
     {

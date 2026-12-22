@@ -45,7 +45,7 @@
     </StandardDirectory>
     <StandardDirectory Id="ProgramFiles64Folder">
       <Directory Id="AerBIMFolder" Name="AerBIM">
-        <Directory Id="PRODUCTFOLDER" Name="PluginForRevit">
+        <Directory Id="PRODUCTFOLDER" Name="AerBIM Manager">
           <Directory Id="MCPFOLDER" Name="McpServer" />
           <Directory Id="TEMPLATEFOLDER" Name="Шаблоны" />
         </Directory>

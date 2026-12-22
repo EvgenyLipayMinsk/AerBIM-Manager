@@ -7,7 +7,7 @@ using ARBM.CableJournalExporter.Models;
 using ARBM.CableJournalExporter.Systems.Souye;
 using OfficeOpenXml;
 using OfficeOpenXml.Style;
-using PluginForRevit2022.Core;
+using AerBIM.Manager.Core;
 
 namespace ARBM.CableJournalExporter.Services
 {
@@ -17,7 +17,7 @@ namespace ARBM.CableJournalExporter.Services
     public sealed class JournalFormExporter
     {
         public const string BuiltInA3 = "builtin:a3";
-        private const string ResourceName = "PluginForRevit2022.CableJournal.A3.xlsx";
+        private const string ResourceName = "AerBIM.Manager.CableJournal.A3.xlsx";
         private readonly CableJournalForm _form;
         public JournalFormExporter(CableJournalForm form) { _form = form; }
 

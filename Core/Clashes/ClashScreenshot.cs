@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.Windows.Media.Imaging;
 
-namespace PluginForRevit2022.Core.Clashes
+namespace AerBIM.Manager.Core.Clashes
 {
     internal static class ClashScreenshot
     {

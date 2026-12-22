@@ -5,9 +5,9 @@ using System.Linq;
 using ARBM.CableJournalExporter.Models;
 using Autodesk.Revit.DB;
 using OfficeOpenXml;
-using PluginForRevit2022.Mcp;
+using AerBIM.Manager.Mcp;
 
-namespace PluginForRevit2022.Core
+namespace AerBIM.Manager.Core
 {
     internal static class JournalReviewOperations
     {

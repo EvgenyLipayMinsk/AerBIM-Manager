@@ -7,8 +7,8 @@
     <ProjectGuid>{95E98489-DDEB-4FFA-AC8C-B921AEF66EE5}</ProjectGuid>
     <OutputType>Library</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>PluginForRevit2022</RootNamespace>
-    <AssemblyName>PluginForRevit2022</AssemblyName>
+    <RootNamespace>AerBIM.Manager</RootNamespace>
+    <AssemblyName>AerBIM.Manager</AssemblyName>
     <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <Deterministic>true</Deterministic>
@@ -167,6 +167,7 @@
     <Compile Include="Core\DeviceMarkingOperations.cs" />
     <Compile Include="Core\LineAssignmentOperations.cs" />
     <Compile Include="Core\PluginLog.cs" />
+    <Compile Include="Core\PluginFolders.cs" />
     <Compile Include="Core\ViewSession.cs" />
     <Compile Include="Core\ZkpsOperations.cs" />
     <Compile Include="Core\ClashOperations.cs" />
@@ -309,7 +310,7 @@
     <Compile Include="UI\RibbonIcons.cs" />
     <Compile Include="UI\TabLogo.cs" />
     <EmbeddedResource Include="UI\aerbim-logo.png">
-      <LogicalName>PluginForRevit2022.aerbim-logo.png</LogicalName>
+      <LogicalName>AerBIM.Manager.aerbim-logo.png</LogicalName>
     </EmbeddedResource>
     <Compile Include="UI\ClashNavigatorWindow.cs" />
     <Compile Include="CmdClashes.cs" />
@@ -333,7 +334,7 @@
     </Compile>
   </ItemGroup>
   <ItemGroup>
-    <None Include="PluginForRevit2022.addin" />
+    <None Include="AerBIM.Manager.addin" />
     <None Include="packages.config" />
     <Content Include="Resourses\ARBM_ФОП_2026_v1.1_КЖ.txt">
       <Link>ARBM_ФОП_2026_v1.1_КЖ.txt</Link>
@@ -371,7 +372,7 @@
     <Compile Include="Core\CableJournal\Services\JournalFormExporter.cs" />
     <Compile Include="Core\CableJournal\Models\CableInstallation.cs" />
     <EmbeddedResource Include="Resourses\CableJournal.A3.xlsx">
-      <LogicalName>PluginForRevit2022.CableJournal.A3.xlsx</LogicalName>
+      <LogicalName>AerBIM.Manager.CableJournal.A3.xlsx</LogicalName>
     </EmbeddedResource>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
@@ -382,8 +383,10 @@
   <!-- Debug: copy the .addin manifest to Addins\<version> and point it at the freshly built DLL -->
   <Target Name="DeployRevitAddin" AfterTargets="Build" Condition=" '$(IsDebugBuild)' == 'true' ">
     <MakeDir Directories="$(RevitAddinsDir)" />
-    <Copy SourceFiles="$(ProjectDir)PluginForRevit2022.addin" DestinationFolder="$(RevitAddinsDir)" />
-    <XmlPoke XmlInputPath="$(RevitAddinsDir)\PluginForRevit2022.addin" Query="/RevitAddIns/AddIn/Assembly" Value="$(TargetPath)" />
-    <Message Importance="high" Text="Revit $(RevitVersion) add-in manifest deployed: $(RevitAddinsDir)\PluginForRevit2022.addin" />
+    <Copy SourceFiles="$(ProjectDir)AerBIM.Manager.addin" DestinationFolder="$(RevitAddinsDir)" />
+    <XmlPoke XmlInputPath="$(RevitAddinsDir)\AerBIM.Manager.addin" Query="/RevitAddIns/AddIn/Assembly" Value="$(TargetPath)" />
+    <!-- Манифест с прежним названием проекта имеет тот же ClientId: вместе с новым даёт двойную загрузку. -->
+    <Delete Files="$(RevitAddinsDir)\PluginForRevit2022.addin" />
+    <Message Importance="high" Text="Revit $(RevitVersion) add-in manifest deployed: $(RevitAddinsDir)\AerBIM.Manager.addin" />
   </Target>
 </Project>

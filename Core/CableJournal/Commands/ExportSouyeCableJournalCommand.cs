@@ -6,7 +6,7 @@ using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Autodesk.Revit.UI.Selection;
-using PluginForRevit2022.Core;
+using AerBIM.Manager.Core;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -97,7 +97,7 @@ namespace ARBM.CableJournalExporter.Commands
                         return Result.Cancelled;
 
                     controllerElement = doc.GetElement(reference);
-                    var commentsValue = PluginForRevit2022.Core.CommentsKey.Of(controllerElement);
+                    var commentsValue = AerBIM.Manager.Core.CommentsKey.Of(controllerElement);
 
                     if (string.IsNullOrWhiteSpace(commentsValue))
                     {
@@ -136,7 +136,7 @@ namespace ARBM.CableJournalExporter.Commands
 
                 var parameterStandardDialog = new TaskDialog("Выбор стандарта параметров");
                 parameterStandardDialog.MainInstruction = "Для расчёта КЖ СОУЭ доступен стандарт ADSK";
-                string floorParameter = PluginForRevit2022.Core.MarkingSettings.CurrentFloorParameter();
+                string floorParameter = AerBIM.Manager.Core.MarkingSettings.CurrentFloorParameter();
                 parameterStandardDialog.MainContent =
                     "ADSK — мощность из ADSK_Номинальная мощность\n\n" +
                     "Для стандарта ЭОМ требуется утверждённый GUID параметра «ЭОМ_Мощность_Номинальная».\n\n" +
@@ -253,9 +253,9 @@ namespace ARBM.CableJournalExporter.Commands
                 var innerCalculator = loggedCalculator.Inner;  // ✓ Получаем доступ к внутреннему объекту
 
                 // Или используем логированный кальулятор напрямую с SouyeCableRecordBuilder
-                var builder = new SouyeCableRecordBuilder(doc, mode, PluginForRevit2022.Core.MarkingSettings.CableFactor("souye"))
+                var builder = new SouyeCableRecordBuilder(doc, mode, AerBIM.Manager.Core.MarkingSettings.CableFactor("souye"))
                 {
-                    AllowPartialResult = PluginForRevit2022.Core.MarkingSettings.CurrentJournal().PartialSouyeJournal,
+                    AllowPartialResult = AerBIM.Manager.Core.MarkingSettings.CurrentJournal().PartialSouyeJournal,
                 };
 
                 SouyeBuildResult buildResult = null;
@@ -336,7 +336,7 @@ namespace ARBM.CableJournalExporter.Commands
                 var exporter = new JournalFormExporter(fileDialog.SelectedForm);
                 try
                 {
-                    PluginForRevit2022.Core.MarkingSettings.ApplyLineReserve(records);
+                    AerBIM.Manager.Core.MarkingSettings.ApplyLineReserve(records);
                     exporter.ExportCableRecords(templatePath, outputPath, records, loopSummaries);
                 }
                 catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
@@ -378,7 +378,7 @@ namespace ARBM.CableJournalExporter.Commands
             {
                 // Отключаем watchdog таймер
                 // EN: Disable watchdog timer
-                try { watchdog?.Dispose(); } catch (Exception repositoryRuleException) {  PluginForRevit2022.Core.PluginLog.Warn("ExportSouyeCableJournalCommand.handled", repositoryRuleException.Message); }
+                try { watchdog?.Dispose(); } catch (Exception repositoryRuleException) {  AerBIM.Manager.Core.PluginLog.Warn("ExportSouyeCableJournalCommand.handled", repositoryRuleException.Message); }
             }
         }
 

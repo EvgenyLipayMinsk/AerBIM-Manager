@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace PluginForRevit2022.Core.Piping
+namespace AerBIM.Manager.Core.Piping
 {
     internal enum BranchNodeKind { Pipe, Main, Fitting, Cap, Sprinkler, Other }
 

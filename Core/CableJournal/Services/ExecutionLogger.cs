@@ -45,7 +45,7 @@ namespace ARBM.CableJournalExporter.Services
                 catch (Exception repositoryRuleException)
                 {
                     // best?effort: swallow IO exceptions to avoid affecting main flow
-                    PluginForRevit2022.Core.PluginLog.Warn("ExecutionLogger.handled", repositoryRuleException.Message);
+                    AerBIM.Manager.Core.PluginLog.Warn("ExecutionLogger.handled", repositoryRuleException.Message);
                 }
 
                 _initialized = true;
@@ -148,7 +148,7 @@ namespace ARBM.CableJournalExporter.Services
             catch (Exception repositoryRuleException)
             {
                 // Swallow all exceptions: logging must not break main flow.
-                PluginForRevit2022.Core.PluginLog.Warn("ExecutionLogger.handled", repositoryRuleException.Message);
+                AerBIM.Manager.Core.PluginLog.Warn("ExecutionLogger.handled", repositoryRuleException.Message);
             }
         }
 

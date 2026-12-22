@@ -9,7 +9,7 @@ using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using ComboBox = System.Windows.Controls.ComboBox;
 
-namespace PluginForRevit2022.Core.Clashes
+namespace AerBIM.Manager.Core.Clashes
 {
     /// <summary>
     /// Показ коллизии в Revit: свой 3D-вид «AerBIM — Коллизии», секущий куб вокруг коллизии, выделение элементов
@@ -360,7 +360,7 @@ namespace PluginForRevit2022.Core.Clashes
                     if (central != null) names.Add(Normalize(ModelPathUtils.ConvertModelPathToUserVisiblePath(central)));
                 }
             }
-            catch (Exception repositoryRuleException) { /* облачная модель или хранилище недоступно — хватит заголовка */  PluginForRevit2022.Core.PluginLog.Warn("ClashRevit.handled", repositoryRuleException.Message); }
+            catch (Exception repositoryRuleException) { /* облачная модель или хранилище недоступно — хватит заголовка */  AerBIM.Manager.Core.PluginLog.Warn("ClashRevit.handled", repositoryRuleException.Message); }
             return names.Where(n => n.Length > 0).Distinct().ToList();
         }
 
@@ -507,7 +507,7 @@ namespace PluginForRevit2022.Core.Clashes
                 ResizeMode = ResizeMode.NoResize, WindowStartupLocation = WindowStartupLocation.CenterOwner,
                 ShowInTaskbar = false,
             };
-            PluginForRevit2022.UI.AerBimAppearance.Apply(dialog);
+            AerBIM.Manager.UI.AerBimAppearance.Apply(dialog);
             new WindowInteropHelper(dialog).Owner = owner;
             var panel = new StackPanel { Margin = new Thickness(12) };
             panel.Children.Add(new TextBlock
@@ -527,7 +527,7 @@ namespace PluginForRevit2022.Core.Clashes
             actions.Children.Add(new Button { Content = "Отмена", IsCancel = true, MinWidth = 90 });
             var confirm = new Button { Content = "Подтвердить", IsDefault = true, IsEnabled = false,
                 MinWidth = 105, Margin = new Thickness(8, 0, 0, 0) };
-            PluginForRevit2022.UI.AerBimAppearance.Primary(dialog, confirm);
+            AerBIM.Manager.UI.AerBimAppearance.Primary(dialog, confirm);
             confirm.Click += (sender, args) => dialog.DialogResult = true;
             selector.SelectionChanged += (sender, args) => confirm.IsEnabled = selector.SelectedIndex >= 0;
             actions.Children.Add(confirm);
@@ -554,8 +554,8 @@ namespace PluginForRevit2022.Core.Clashes
             if (ids.Count > 0)
             {
                 try { ui.ShowElements(ids); }
-                catch (Autodesk.Revit.Exceptions.ArgumentException repositoryRuleException) { /* штатный показ недоступен — используем габарит */  PluginForRevit2022.Core.PluginLog.Warn("ClashRevit.handled", repositoryRuleException.Message); }
-                catch (Autodesk.Revit.Exceptions.InvalidOperationException repositoryRuleException) { /* штатный показ недоступен — используем габарит */  PluginForRevit2022.Core.PluginLog.Warn("ClashRevit.handled", repositoryRuleException.Message); }
+                catch (Autodesk.Revit.Exceptions.ArgumentException repositoryRuleException) { /* штатный показ недоступен — используем габарит */  AerBIM.Manager.Core.PluginLog.Warn("ClashRevit.handled", repositoryRuleException.Message); }
+                catch (Autodesk.Revit.Exceptions.InvalidOperationException repositoryRuleException) { /* штатный показ недоступен — используем габарит */  AerBIM.Manager.Core.PluginLog.Warn("ClashRevit.handled", repositoryRuleException.Message); }
             }
             if (ui.ActiveView.Id != view.Id) ui.ActiveView = view;
             XYZ margin = new XYZ(1, 1, 1);

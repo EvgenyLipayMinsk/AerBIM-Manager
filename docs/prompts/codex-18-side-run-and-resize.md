@@ -106,7 +106,7 @@ Claude исправил ошибки сборки:
 ## Порядок и проверка
 
 1. Шаги 1, 2, 3, 4. После каждого шага — сборка `Release R2024`. Если лимиты кончаются, останавливайся на собирающемся коде и запиши остаток в `docs/handoff.md`.
-2. Новые `.cs` — в `PluginForRevit2022.csproj`. Описание `side_run` и `resizes` — в `McpServer/tools.json`. Обнови `docs/architecture.md` и `docs/handoff.md`.
+2. Новые `.cs` — в `AerBIM.Manager.csproj`. Описание `side_run` и `resizes` — в `McpServer/tools.json`. Обнови `docs/architecture.md` и `docs/handoff.md`.
 3. Тесты обхода без Revit добавь в `Tests\McpDiagnostics\ReflectionSmoke.cs`:
    - прямая ветка с врезками по длине и заглушкой: 3 оросителя, опуски не входят в ветку;
    - ветка с боковым отводом: общий счёт;

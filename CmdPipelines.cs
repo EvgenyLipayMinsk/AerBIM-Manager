@@ -6,11 +6,11 @@ using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Plumbing;
 using Autodesk.Revit.UI;
 using Autodesk.Revit.UI.Selection;
-using PluginForRevit2022.Core;
-using PluginForRevit2022.Core.Piping;
-using PluginForRevit2022.UI;
+using AerBIM.Manager.Core;
+using AerBIM.Manager.Core.Piping;
+using AerBIM.Manager.UI;
 
-namespace PluginForRevit2022
+namespace AerBIM.Manager
 {
     /// <summary>Отбор трубопроводных элементов при выборе рамкой.</summary>
     internal sealed class PipelineSelectionFilter : ISelectionFilter

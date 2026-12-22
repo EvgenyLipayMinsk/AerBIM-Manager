@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using PluginForRevit2022.Core.Clashes;
+using AerBIM.Manager.Core.Clashes;
 
 internal static class ComparisonSmoke
 {

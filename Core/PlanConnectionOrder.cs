@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace PluginForRevit2022.Core
+namespace AerBIM.Manager.Core
 {
     /// <summary>Черновой обход точек от прибора. Сначала обходится текущий этаж.</summary>
     internal static class PlanConnectionOrder

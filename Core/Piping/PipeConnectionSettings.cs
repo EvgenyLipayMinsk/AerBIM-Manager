@@ -5,9 +5,9 @@ using System.Web.Script.Serialization;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.ExtensibleStorage;
 using Autodesk.Revit.DB.Plumbing;
-using PluginForRevit2022.Core.Clashes;
+using AerBIM.Manager.Core.Clashes;
 
-namespace PluginForRevit2022.Core.Piping
+namespace AerBIM.Manager.Core.Piping
 {
     /// <summary>Правило по «Комментариям» оросителя: какой режим подключения ему дать.</summary>
     internal sealed class SprinklerModeRule

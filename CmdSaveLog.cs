@@ -10,9 +10,9 @@ using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Microsoft.Win32;
-using PluginForRevit2022.Core;
+using AerBIM.Manager.Core;
 
-namespace PluginForRevit2022
+namespace AerBIM.Manager
 {
     /// <summary>Собирает журналы плагина и сведения о компьютере в ZIP для передачи разработчику.</summary>
     [Transaction(TransactionMode.Manual)]
@@ -89,7 +89,7 @@ namespace PluginForRevit2022
                 AddFile(Mcp.McpLog.LogPath, "logs/mcp.log");
                 AddFile(ARBM.CableJournalExporter.Services.ExecutionLogger.GetLogPath(), "logs/cable-journal.log");
 
-                string settings = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AerBIM", "PluginForRevit");
+                string settings = PluginFolders.Settings;
                 AddFile(Path.Combine(settings, "profiles.json"), "settings/profiles.json");
                 try
                 {

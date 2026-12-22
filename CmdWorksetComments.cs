@@ -8,11 +8,11 @@ using System.Windows.Interop;
 using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
-using PluginForRevit2022.Core;
+using AerBIM.Manager.Core;
 using Binding = System.Windows.Data.Binding;
 using Grid = System.Windows.Controls.Grid;
 
-namespace PluginForRevit2022
+namespace AerBIM.Manager
 {
     /// <summary>Строка окна: рабочий набор и комментарий для его элементов. Публичный класс — на него привязана таблица.</summary>
     public sealed class WorksetCommentRow : INotifyPropertyChanged

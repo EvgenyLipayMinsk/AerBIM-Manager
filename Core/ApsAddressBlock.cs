@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Linq;
 using Autodesk.Revit.DB;
 
-namespace PluginForRevit2022.Core
+namespace AerBIM.Manager.Core
 {
     internal readonly struct ApsAddressBlock
     {

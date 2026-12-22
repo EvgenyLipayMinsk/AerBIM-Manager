@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace PluginForRevit2022.Core.Clashes
+namespace AerBIM.Manager.Core.Clashes
 {
     internal sealed class SpatialGrid<T>
     {

@@ -8,7 +8,7 @@ using Autodesk.Revit.ApplicationServices;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.ExtensibleStorage;
 
-namespace PluginForRevit2022.Core
+namespace AerBIM.Manager.Core
 {
     /// <summary>Настройки и счётчики SM_ID, общие для проекта.</summary>
     internal sealed class SmIdProject

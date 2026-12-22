@@ -13,12 +13,12 @@ using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Autodesk.Revit.UI;
 using Microsoft.Win32;
-using PluginForRevit2022.Core;
-using PluginForRevit2022.Core.Clashes;
+using AerBIM.Manager.Core;
+using AerBIM.Manager.Core.Clashes;
 using ComboBox = System.Windows.Controls.ComboBox;
 using TextBox = System.Windows.Controls.TextBox;
 
-namespace PluginForRevit2022.UI
+namespace AerBIM.Manager.UI
 {
     /// <summary>Действия с моделью из немодального окна — только через ExternalEvent (в контексте Revit API).</summary>
     internal sealed class RevitActionQueue : IExternalEventHandler
@@ -204,7 +204,7 @@ namespace PluginForRevit2022.UI
             _current.Closing += (s, e) => _current.SaveComment();
             _current.Closed += (s, e) =>
             {
-                try { _current._app.ViewActivated -= OnViewActivated; } catch (Exception repositoryRuleException) {  PluginForRevit2022.Core.PluginLog.Warn("ClashNavigatorWindow.handled", repositoryRuleException.Message); }
+                try { _current._app.ViewActivated -= OnViewActivated; } catch (Exception repositoryRuleException) {  AerBIM.Manager.Core.PluginLog.Warn("ClashNavigatorWindow.handled", repositoryRuleException.Message); }
                 _current._revit.Close();
                 _current = null;
             };

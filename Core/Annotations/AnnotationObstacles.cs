@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Autodesk.Revit.DB;
 
-namespace PluginForRevit2022.Core.Annotations
+namespace AerBIM.Manager.Core.Annotations
 {
     /// <summary>Проекция на плоскость вида: координаты вправо (X) и вверх (Y) в футах.</summary>
     internal struct ViewFrame

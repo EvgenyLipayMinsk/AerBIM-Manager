@@ -93,7 +93,7 @@
 - Запись делаем в одной `Transaction` со статусом и явной обработкой ошибки. Изменения вида делаем внутри `ViewSession.Open(doc, view)`. Вложенных транзакций быть не должно: проверь путь через `WallFinder` и настройку 3D-вида. Ошибку отдельного размера пишем в отчёт, остальные продолжаем ставить. Исключения не глотаем.
 - Внешние запросы идут через `ExternalEvent` (как у существующих команд).
 - `ElementId` преобразуем только через `RevitIds`.
-- Регистрируем `inspect_annotations`, `dimension_pipes`, `tag_pipes` в `Mcp/McpCommandExecutor.cs` и описываем в `McpServer/tools.json`. Новые `.cs` добавляем в `PluginForRevit2022.csproj`. Обновляем `docs/architecture.md`.
+- Регистрируем `inspect_annotations`, `dimension_pipes`, `tag_pipes` в `Mcp/McpCommandExecutor.cs` и описываем в `McpServer/tools.json`. Новые `.cs` добавляем в `AerBIM.Manager.csproj`. Обновляем `docs/architecture.md`.
 - Методы Revit API не выдумываем. Сигнатуры сверяем для 2021–2024.
 
 ## Проверки

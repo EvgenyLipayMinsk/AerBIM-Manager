@@ -4,7 +4,7 @@ using System.Linq;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 
-namespace PluginForRevit2022.Core
+namespace AerBIM.Manager.Core
 {
     internal static class AnnotationInspection
     {

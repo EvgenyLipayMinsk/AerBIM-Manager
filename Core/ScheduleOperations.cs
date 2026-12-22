@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using Autodesk.Revit.DB;
 
-namespace PluginForRevit2022.Core
+namespace AerBIM.Manager.Core
 {
     /// <summary>Спецификации: список, чтение, создание и экспорт в текстовый файл.</summary>
     internal static class ScheduleOperations

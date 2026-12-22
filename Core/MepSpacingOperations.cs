@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Autodesk.Revit.DB;
 
-namespace PluginForRevit2022.Core
+namespace AerBIM.Manager.Core
 {
     /// <summary>Зазоры между линейными инженерными сетями (лотки, кондуиты, трубы, воздуховоды) в проекте и связях. Только чтение.</summary>
     internal static class MepSpacingOperations

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using Autodesk.Revit.DB;
 
-namespace PluginForRevit2022.Core
+namespace AerBIM.Manager.Core
 {
     /// <summary>Единицы и запись значений параметров по тексту — общие помощники для операций.</summary>
     internal static class RevitText

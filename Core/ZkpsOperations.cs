@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 using Autodesk.Revit.DB;
 using Group = Autodesk.Revit.DB.Group;
 
-namespace PluginForRevit2022.Core
+namespace AerBIM.Manager.Core
 {
     /// <summary>
     /// Зоны контроля пожарной сигнализации (ЗКПС) с плана в параметр «ARBM_ЗКПС» устройств линий.

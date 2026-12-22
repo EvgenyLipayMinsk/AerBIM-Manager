@@ -2,9 +2,9 @@
 <RevitAddIns>
   <AddIn Type="Application">
     <Name>AerBIM Manager</Name>
-    <Assembly>AerBIM.Manager\PluginForRevit2022.dll</Assembly>
+    <Assembly>AerBIM.Manager\AerBIM.Manager.dll</Assembly>
     <ClientId>E6966094-298D-4E0A-BE44-7283D558AFE2</ClientId>
-    <FullClassName>PluginForRevit2022.App</FullClassName>
+    <FullClassName>AerBIM.Manager.App</FullClassName>
     <VendorId>AerBIM</VendorId>
     <VendorDescription>Aerbim</VendorDescription>
   </AddIn>

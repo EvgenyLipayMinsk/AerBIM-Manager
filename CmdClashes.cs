@@ -3,7 +3,7 @@ using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 
-namespace PluginForRevit2022
+namespace AerBIM.Manager
 {
     /// <summary>
     /// Окно коллизий Navisworks (немодальное: модель можно смотреть и править, не закрывая его).

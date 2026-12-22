@@ -9,10 +9,10 @@ using ARBM.CableJournalExporter.Services;
 using ARBM.CableJournalExporter.Systems.Souye;
 using ARBM.CableJournalExporter.Systems.Souye.Models;
 using Autodesk.Revit.DB;
-using PluginForRevit2022.Core.CableJournal;
-using PluginForRevit2022.Mcp;
+using AerBIM.Manager.Core.CableJournal;
+using AerBIM.Manager.Mcp;
 
-namespace PluginForRevit2022.Core
+namespace AerBIM.Manager.Core
 {
     internal sealed class CableJournalRequest
     {

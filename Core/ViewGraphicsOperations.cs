@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Linq;
 using Autodesk.Revit.DB;
 
-namespace PluginForRevit2022.Core
+namespace AerBIM.Manager.Core
 {
     internal sealed class FilterRuleSpec
     {
@@ -309,7 +309,7 @@ namespace PluginForRevit2022.Core
                         catch (Exception repositoryRuleException)
                         {
                             // безразмерный параметр — значение как есть
-                            PluginForRevit2022.Core.PluginLog.Warn("ViewGraphicsOperations.handled", repositoryRuleException.Message);
+                            AerBIM.Manager.Core.PluginLog.Warn("ViewGraphicsOperations.handled", repositoryRuleException.Message);
                         }
                     }
                     else
@@ -645,7 +645,7 @@ namespace PluginForRevit2022.Core
                 catch (Exception repositoryRuleException)
                 {
                     // неизвестный тип — как текст
-                    PluginForRevit2022.Core.PluginLog.Warn("ViewGraphicsOperations.handled", repositoryRuleException.Message);
+                    AerBIM.Manager.Core.PluginLog.Warn("ViewGraphicsOperations.handled", repositoryRuleException.Message);
                 }
             }
             return StorageType.String;

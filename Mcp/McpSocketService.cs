@@ -8,7 +8,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace PluginForRevit2022.Mcp
+namespace AerBIM.Manager.Mcp
 {
     /// <summary>
     /// WebSocket-сервер на localhost, к которому подключается MCP-сервер (Node.js).
@@ -133,14 +133,14 @@ namespace PluginForRevit2022.Mcp
             }
 
             IsRunning = false;
-            try { _cts?.Cancel(); } catch (Exception repositoryRuleException) { /* ignore */  PluginForRevit2022.Core.PluginLog.Warn("McpSocketService.handled", repositoryRuleException.Message); }
+            try { _cts?.Cancel(); } catch (Exception repositoryRuleException) { /* ignore */  AerBIM.Manager.Core.PluginLog.Warn("McpSocketService.handled", repositoryRuleException.Message); }
 
             DropActiveConnection();
             try { File.Delete(TokenPath); }
             catch (Exception ex) { McpLog.Error("Не удалось удалить файл токена MCP", ex); }
 
-            try { _listener?.Stop(); } catch (Exception repositoryRuleException) { /* ignore */  PluginForRevit2022.Core.PluginLog.Warn("McpSocketService.handled", repositoryRuleException.Message); }
-            try { _listener?.Close(); } catch (Exception repositoryRuleException) { /* ignore */  PluginForRevit2022.Core.PluginLog.Warn("McpSocketService.handled", repositoryRuleException.Message); }
+            try { _listener?.Stop(); } catch (Exception repositoryRuleException) { /* ignore */  AerBIM.Manager.Core.PluginLog.Warn("McpSocketService.handled", repositoryRuleException.Message); }
+            try { _listener?.Close(); } catch (Exception repositoryRuleException) { /* ignore */  AerBIM.Manager.Core.PluginLog.Warn("McpSocketService.handled", repositoryRuleException.Message); }
             _listener = null;
 
             McpLog.Info("Сервер остановлен");
@@ -349,7 +349,7 @@ namespace PluginForRevit2022.Mcp
             catch (OperationCanceledException repositoryRuleException)
             {
                 // остановка сервера
-                PluginForRevit2022.Core.PluginLog.Info("McpSocketService.handled", repositoryRuleException.Message);
+                AerBIM.Manager.Core.PluginLog.Info("McpSocketService.handled", repositoryRuleException.Message);
             }
             catch (Exception ex)
             {
@@ -365,7 +365,7 @@ namespace PluginForRevit2022.Mcp
                 {
                     wasActive = _clients.Remove(generation);
                 }
-                try { socket.Dispose(); } catch (Exception repositoryRuleException) { /* ignore */  PluginForRevit2022.Core.PluginLog.Warn("McpSocketService.handled", repositoryRuleException.Message); }
+                try { socket.Dispose(); } catch (Exception repositoryRuleException) { /* ignore */  AerBIM.Manager.Core.PluginLog.Warn("McpSocketService.handled", repositoryRuleException.Message); }
                 if (wasActive)
                 {
                     McpLog.Info($"MCP-сервер отключён (генерация {generation})");
@@ -384,8 +384,8 @@ namespace PluginForRevit2022.Mcp
             }
             foreach (WebSocket socket in sockets)
             {
-                try { socket.Abort(); } catch (Exception repositoryRuleException) { /* ignore */  PluginForRevit2022.Core.PluginLog.Warn("McpSocketService.handled", repositoryRuleException.Message); }
-                try { socket.Dispose(); } catch (Exception repositoryRuleException) { /* ignore */  PluginForRevit2022.Core.PluginLog.Warn("McpSocketService.handled", repositoryRuleException.Message); }
+                try { socket.Abort(); } catch (Exception repositoryRuleException) { /* ignore */  AerBIM.Manager.Core.PluginLog.Warn("McpSocketService.handled", repositoryRuleException.Message); }
+                try { socket.Dispose(); } catch (Exception repositoryRuleException) { /* ignore */  AerBIM.Manager.Core.PluginLog.Warn("McpSocketService.handled", repositoryRuleException.Message); }
             }
         }
 
@@ -399,7 +399,7 @@ namespace PluginForRevit2022.Mcp
             catch (Exception repositoryRuleException)
             {
                 // ignore
-                PluginForRevit2022.Core.PluginLog.Warn("McpSocketService.handled", repositoryRuleException.Message);
+                AerBIM.Manager.Core.PluginLog.Warn("McpSocketService.handled", repositoryRuleException.Message);
             }
         }
     }

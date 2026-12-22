@@ -38,7 +38,7 @@
 
 - Изменения модели только в `Transaction` с проверкой `Commit == Committed`. Эта задача модель не меняет, новых транзакций не добавляй.
 - `ElementId` только через `RevitIds.IdOf` / `RevitIds.ToElementId`. Код, зависящий от версии, только в `Core/RevitCompat.cs`.
-- Исключения не глотать. Новый `.cs` добавить в `PluginForRevit2022.csproj`. MCP: `dryRun=true` по умолчанию, схема в `tools.json` должна совпадать с кодом.
+- Исключения не глотать. Новый `.cs` добавить в `AerBIM.Manager.csproj`. MCP: `dryRun=true` по умолчанию, схема в `tools.json` должна совпадать с кодом.
 - Решай в общем виде, без подгонки под тестовую модель.
 
 ## Что НЕ трогать
@@ -62,7 +62,7 @@
 
 ## Порядок работы и запреты
 
-- Перед тестовой сборкой спроси у пользователя версию Revit (2021–2024). Перед приёмкой собери все четыре: `MSBuild PluginForRevit2022.csproj "/p:Configuration=Release R20xx" /p:Platform=AnyCPU /t:Rebuild /v:m`.
+- Перед тестовой сборкой спроси у пользователя версию Revit (2021–2024). Перед приёмкой собери все четыре: `MSBuild AerBIM.Manager.csproj "/p:Configuration=Release R20xx" /p:Platform=AnyCPU /t:Rebuild /v:m`.
 - Коммит, push и MSI только по прямой команде пользователя.
 - Если лимит подходит к концу, запиши в `docs/handoff.md`, что сделано и что осталось.
 

@@ -2,9 +2,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using Autodesk.Revit.DB;
-using PluginForRevit2022.Core.Piping;
+using AerBIM.Manager.Core.Piping;
 
-namespace PluginForRevit2022.Core.Annotations
+namespace AerBIM.Manager.Core.Annotations
 {
     internal static class AnnotationArranger
     {

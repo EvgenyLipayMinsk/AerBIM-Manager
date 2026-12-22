@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Autodesk.Revit.DB;
-using PluginForRevit2022.Mcp;
+using AerBIM.Manager.Mcp;
 
-namespace PluginForRevit2022.Core
+namespace AerBIM.Manager.Core
 {
     internal static class CableDiagnosticsOperations
     {
@@ -103,7 +103,7 @@ namespace PluginForRevit2022.Core
                 if (key[0] == "aps")
                 {
                     routes = cables.Where(c => DeviceMarkingOperations.IsLineRoute(c, key[2], key[3]) &&
-                        PluginForRevit2022.Core.CommentsKey.Matches(c, PluginForRevit2022.Core.CommentsKey.Of(devices[0])) &&
+                        AerBIM.Manager.Core.CommentsKey.Matches(c, AerBIM.Manager.Core.CommentsKey.Of(devices[0])) &&
                         (Text(c, DeviceMarkingOperations.ParamBuilding).Length == 0 || Text(c, DeviceMarkingOperations.ParamBuilding) == key[1])).ToList();
                     if (controller == null)
                     {

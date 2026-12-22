@@ -172,7 +172,7 @@ MCP `aerbim-revit` на порту 8965. DLL меняется только пр�
 - Каждое изменение модели в `Transaction`, без вложенных транзакций. Ошибку обрабатывай явно, исключения не глотай.
 - Пишущие MCP-команды по умолчанию работают с `dryRun=true`.
 - `ElementId` преобразуй только через `RevitIds`. Изменения вида делай внутри `ViewSession.Open`.
-- Новые `.cs` добавь в `PluginForRevit2022.csproj`. Обнови `docs/architecture.md`.
+- Новые `.cs` добавь в `AerBIM.Manager.csproj`. Обнови `docs/architecture.md`.
 - Округление `Math.Round` только с `MidpointRounding` (правило R6).
 
 ## Порядок работы

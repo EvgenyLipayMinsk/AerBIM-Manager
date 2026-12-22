@@ -14,8 +14,8 @@ using System.Windows.Interop;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Plumbing;
 using Autodesk.Revit.UI;
-using PluginForRevit2022.Core;
-using PluginForRevit2022.Core.Piping;
+using AerBIM.Manager.Core;
+using AerBIM.Manager.Core.Piping;
 using Binding = System.Windows.Data.Binding;
 using ComboBox = System.Windows.Controls.ComboBox;
 using Grid = System.Windows.Controls.Grid;
@@ -26,7 +26,7 @@ using Control = System.Windows.Controls.Control;
 using Button = System.Windows.Controls.Button;
 using Orientation = System.Windows.Controls.Orientation;
 
-namespace PluginForRevit2022.UI
+namespace AerBIM.Manager.UI
 {
     /// <summary>Подписи полей настроек соединения: текст, подсказка, раздел.</summary>
     internal static class PipeSettingFields

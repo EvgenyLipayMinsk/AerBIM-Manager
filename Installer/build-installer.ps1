@@ -15,7 +15,7 @@ if (-not $msbuild) { throw 'MSBuild не найден.' }
 
 foreach ($revit in 2021, 2022, 2023, 2024) {
     Write-Host "== Сборка Release R$revit"
-    & $msbuild (Join-Path $root 'PluginForRevit2022.csproj') "/p:Configuration=Release R$revit" /p:Platform=AnyCPU /t:Rebuild /v:m /nologo
+    & $msbuild (Join-Path $root 'AerBIM.Manager.csproj') "/p:Configuration=Release R$revit" /p:Platform=AnyCPU /t:Rebuild /v:m /nologo
     if ($LASTEXITCODE -ne 0) { throw "Ошибка сборки R$revit" }
 }
 

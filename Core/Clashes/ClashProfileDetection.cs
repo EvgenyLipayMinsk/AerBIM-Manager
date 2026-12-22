@@ -5,11 +5,11 @@ using System.Web.Script.Serialization;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.ExtensibleStorage;
 using Autodesk.Revit.UI;
-using PluginForRevit2022.Core.Clashes;
-using PluginForRevit2022.Core.Piping;
-using static PluginForRevit2022.Core.Piping.PipeGeometry;
+using AerBIM.Manager.Core.Clashes;
+using AerBIM.Manager.Core.Piping;
+using static AerBIM.Manager.Core.Piping.PipeGeometry;
 
-namespace PluginForRevit2022.Core
+namespace AerBIM.Manager.Core
 {
     internal sealed class ClashExecutionOptions
     {

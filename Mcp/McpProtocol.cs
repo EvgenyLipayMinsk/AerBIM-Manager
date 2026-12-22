@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Web.Script.Serialization;
 
-namespace PluginForRevit2022.Mcp
+namespace AerBIM.Manager.Mcp
 {
     /// <summary>
     /// Формат сообщений совместим с REVIT_MCP_study (MIT, github.com/shuotao/REVIT_MCP_study):

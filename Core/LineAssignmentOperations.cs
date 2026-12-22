@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Autodesk.Revit.DB;
 
-namespace PluginForRevit2022.Core
+namespace AerBIM.Manager.Core
 {
     /// <summary>
     /// Раскладывает устройства АПС по линиям по трассам: линия трассы берётся из ADSK_Группирование

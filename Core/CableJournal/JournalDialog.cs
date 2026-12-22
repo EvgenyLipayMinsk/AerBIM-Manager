@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace PluginForRevit2022.Core.CableJournal
+namespace AerBIM.Manager.Core.CableJournal
 {
     /// <summary>
     /// Замена TaskDialog для ядра кабельного журнала. Команды с ленты показывают обычные окна;

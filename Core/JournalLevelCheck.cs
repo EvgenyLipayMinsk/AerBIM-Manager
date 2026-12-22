@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using Autodesk.Revit.DB;
 
-namespace PluginForRevit2022.Core
+namespace AerBIM.Manager.Core
 {
     /// <summary>
     /// Проверка уровней для кабельного журнала, только чтение. Повторяет, как журнал определяет уровень

@@ -191,7 +191,7 @@
 Tests\CableJournalForms\run-smoke.ps1
 Tests\ClashScreenshots\run-smoke.ps1
 Tests\McpDiagnostics\run-smoke.ps1
-node Tests/McpDiagnostics/schema-smoke.mjs "D:/Visual Studio/PluginForRevit2022"
+node Tests/McpDiagnostics/schema-smoke.mjs "D:/Visual Studio/AerBIM Manager"
 ```
 
 Последнюю команду запускать с корректно заключённым в кавычки путём репозитория. Тесты покрывают путь и ID рёбер, обратный маршрут, мост, регрессии форм КЖ и картинок, сравнение отчётов, режимы list/update/export, dryRun, защиту результатов, сравнение КЖ, сохранение ID в JSON/XLSX, соответствие схем обработчикам. Тесты файлов выполняются вне Revit и не заменяют испытания восьми инструментов на модели; захват вида и проверки модельных данных требуют запущенного Revit.

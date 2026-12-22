@@ -1,5 +1,5 @@
-using PluginForRevit2022.Core;
-using TaskDialog = PluginForRevit2022.Core.CableJournal.JournalDialog;
+using AerBIM.Manager.Core;
+using TaskDialog = AerBIM.Manager.Core.CableJournal.JournalDialog;
 using ARBM.CableJournalExporter.Models;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
@@ -69,7 +69,7 @@ namespace ARBM.CableJournalExporter.Services
                     .Where(x => x.SuperComponent == null) // вложенные семейства — часть родителя
                     .Where(c =>
                     {
-                        return PluginForRevit2022.Core.CommentsKey.Matches(c, param);
+                        return AerBIM.Manager.Core.CommentsKey.Matches(c, param);
                     })
                     .ToList();
 
@@ -149,10 +149,10 @@ namespace ARBM.CableJournalExporter.Services
                     .Where(x => x.SuperComponent == null) // вложенные семейства — часть родителя
                     .Where(d =>
                     {
-                        if (!PluginForRevit2022.Core.CommentsKey.Matches(d, param))
+                        if (!AerBIM.Manager.Core.CommentsKey.Matches(d, param))
                             return false;
 
-                        if (connectionLine != null && PluginForRevit2022.Core.DeviceLineOperations.KeyOf(d) != connectionLine)
+                        if (connectionLine != null && AerBIM.Manager.Core.DeviceLineOperations.KeyOf(d) != connectionLine)
                             return false;
                         if (IsUnmarked(d)) return false;
                         string empty = EmptyDeviceParams(d);
@@ -169,10 +169,10 @@ namespace ARBM.CableJournalExporter.Services
                     .Where(x => x.SuperComponent == null) // вложенные семейства — часть родителя
                     .Where(d =>
                     {
-                        if (!PluginForRevit2022.Core.CommentsKey.Matches(d, param))
+                        if (!AerBIM.Manager.Core.CommentsKey.Matches(d, param))
                             return false;
 
-                        if (connectionLine != null && PluginForRevit2022.Core.DeviceLineOperations.KeyOf(d) != connectionLine)
+                        if (connectionLine != null && AerBIM.Manager.Core.DeviceLineOperations.KeyOf(d) != connectionLine)
                             return false;
                         if (IsUnmarked(d)) return false;
                         string empty = EmptyDeviceParams(d);
@@ -236,7 +236,7 @@ namespace ARBM.CableJournalExporter.Services
                 if (ex is OperationCanceledException)
                 {
                     // cooperative cancel — log and rethrow so caller can handle
-                    try { ExecutionLogger.Log("CollectApsControllers", "cancelled", details: "operation cancelled by monitor"); } catch (Exception repositoryRuleException) {  PluginForRevit2022.Core.PluginLog.Warn("ApsDataCollector.handled", repositoryRuleException.Message); }
+                    try { ExecutionLogger.Log("CollectApsControllers", "cancelled", details: "operation cancelled by monitor"); } catch (Exception repositoryRuleException) {  AerBIM.Manager.Core.PluginLog.Warn("ApsDataCollector.handled", repositoryRuleException.Message); }
                     throw;
                 }
 

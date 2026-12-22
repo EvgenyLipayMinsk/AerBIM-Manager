@@ -4,10 +4,10 @@ using System.IO;
 using System.Linq;
 using System.Windows.Media.Imaging;
 using Autodesk.Revit.DB;
-using PluginForRevit2022.Core.Clashes;
-using PluginForRevit2022.Mcp;
+using AerBIM.Manager.Core.Clashes;
+using AerBIM.Manager.Mcp;
 
-namespace PluginForRevit2022.Core
+namespace AerBIM.Manager.Core
 {
     internal static class ClashReportFileOperations
     {

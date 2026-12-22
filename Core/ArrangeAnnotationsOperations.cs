@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
-using PluginForRevit2022.Core.Annotations;
-using PluginForRevit2022.Core.Piping;
+using AerBIM.Manager.Core.Annotations;
+using AerBIM.Manager.Core.Piping;
 
-namespace PluginForRevit2022.Core
+namespace AerBIM.Manager.Core
 {
     internal static class ArrangeAnnotationsOperations
     {

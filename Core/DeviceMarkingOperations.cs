@@ -6,9 +6,9 @@ using System.Text.RegularExpressions;
 using ARBM.CableJournalExporter.Services;
 using ARBM.CableJournalExporter.Systems.Security.Models;
 using Autodesk.Revit.DB;
-using PluginForRevit2022.Core.CableJournal;
+using AerBIM.Manager.Core.CableJournal;
 
-namespace PluginForRevit2022.Core
+namespace AerBIM.Manager.Core
 {
     internal sealed class MarkDevicesRequest
     {
@@ -58,11 +58,11 @@ namespace PluginForRevit2022.Core
         internal static bool IsApsLineNumber(int number) => number >= 1 && number <= MaxApsLine;
 
         /// <summary>«Комментарии» элемента без пробелов по краям.</summary>
-        public static string CommentOf(Element e) => PluginForRevit2022.Core.CommentsKey.Of(e);
+        public static string CommentOf(Element e) => AerBIM.Manager.Core.CommentsKey.Of(e);
 
         /// <summary>«Комментарии» элемента равны заданному (без учёта регистра и пробелов по краям).</summary>
         public static bool HasComment(Element e, string comment) =>
-            PluginForRevit2022.Core.CommentsKey.Matches(e, comment);
+            AerBIM.Manager.Core.CommentsKey.Matches(e, comment);
 
 
         public static Dictionary<string, object> Mark(Document doc, MarkDevicesRequest request)
@@ -730,7 +730,7 @@ namespace PluginForRevit2022.Core
             bool byGrouping = ofLine.Count > 0;
             if (ofLine.Count == 0 && !string.IsNullOrWhiteSpace(request.Comments))
             {
-                ofLine = lineCables.Where(c => PluginForRevit2022.Core.CommentsKey.Matches(c, request.Comments)).ToList();
+                ofLine = lineCables.Where(c => AerBIM.Manager.Core.CommentsKey.Matches(c, request.Comments)).ToList();
             }
             // Этаж трасс заполняется вручную. Без него уровень пришлось бы угадывать (по высоте или основе),
             // и порядок по кабелю разошёлся бы с журналом — обход не запускается, порядок по графу журнала.

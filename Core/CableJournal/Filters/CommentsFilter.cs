@@ -66,11 +66,11 @@ public class CommentsFilter : ISelectionFilter
 
         // ── Check category ──
         if (elem.Category == null ||
-            !allowedCats.Contains((BuiltInCategory)checked((int)PluginForRevit2022.Core.RevitIds.IdOf(elem.Category.Id))))
+            !allowedCats.Contains((BuiltInCategory)checked((int)AerBIM.Manager.Core.RevitIds.IdOf(elem.Category.Id))))
             return false;
 
         // ── Read system parameter "Comments" ──
-        string comments = PluginForRevit2022.Core.CommentsKey.Of(elem);
+        string comments = AerBIM.Manager.Core.CommentsKey.Of(elem);
 
         // ── Must be non-empty ──
         if (string.IsNullOrWhiteSpace(comments))
@@ -78,7 +78,7 @@ public class CommentsFilter : ISelectionFilter
 
         // ── If filter requires specific value — check it ──
         if (_requiredValue != null &&
-            !PluginForRevit2022.Core.CommentsKey.Same(comments, _requiredValue))
+            !AerBIM.Manager.Core.CommentsKey.Same(comments, _requiredValue))
             return false;
 
         return true;

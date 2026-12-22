@@ -5,9 +5,9 @@ using System.Linq;
 using System.Web.Script.Serialization;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.ExtensibleStorage;
-using static PluginForRevit2022.Core.Piping.PipeGeometry;
+using static AerBIM.Manager.Core.Piping.PipeGeometry;
 
-namespace PluginForRevit2022.Core.Clashes
+namespace AerBIM.Manager.Core.Clashes
 {
     internal sealed class ClashProfile
     {

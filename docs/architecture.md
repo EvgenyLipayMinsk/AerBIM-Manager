@@ -46,6 +46,7 @@ Archive/               старый код
 | `PluginParameterCheck.cs`, `SharedParameterOperations.cs` | параметры плагина и ФОП |
 | `RevitCompat.cs`, `RevitIds.cs`, `RevitText.cs`, `ViewSession.cs` | совместимость версий, ElementId, запись параметров, работа с видом |
 | `PluginLog.cs` | общий лог плагина |
+| `PluginFolders.cs` | папка настроек `%AppData%\AerBIM\AerBIM Manager` и перенос из папки с прежним названием |
 | `DependencyResolver.cs` | раннее разрешение комплектных DLL AerBIM из папки надстройки |
 | `DeviceCategories.cs`, `LineGrouping.cs`, `CommentsKey.cs`, `ElementLevels.cs` | единые правила: категории устройств систем, разбор «прибор.линия», сравнение «Комментариев», уровень элемента для графа (порядок источников в шапке `ElementLevels`) |
 | `ModelEditAccess.cs` | доступ к элементам в совместной работе перед транзакцией |
@@ -236,7 +237,7 @@ Archive/               старый код
 
 Сборка: конфигурации `Release R2021` … `Release R2024`; MSI через `Installer\build-installer.ps1`.
 
-Тестовая сборка для Revit: `Installer\deploy-dev.ps1` (Revit закрыт) собирает выбранные версии, обновляет постоянную папку `bin\Dev\R<версия>` и один раз исправляет манифесты `%APPDATA%\Autodesk\Revit\Addins\<версия>\PluginForRevit2022.addin`; дальше достаточно запускать скрипт и перезапускать Revit.
+Тестовая сборка для Revit: `Installer\deploy-dev.ps1` (Revit закрыт) собирает выбранные версии, обновляет постоянную папку `bin\Dev\R<версия>` и один раз исправляет манифесты `%APPDATA%\Autodesk\Revit\Addins\<версия>\AerBIM.Manager.addin`; дальше достаточно запускать скрипт и перезапускать Revit.
 
 ### Защита от долгих запусков
 

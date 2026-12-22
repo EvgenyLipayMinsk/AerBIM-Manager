@@ -4,10 +4,10 @@ using System.Linq;
 using System.Web.Script.Serialization;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.ExtensibleStorage;
-using PluginForRevit2022.Core.Piping;
-using PluginForRevit2022.Mcp;
+using AerBIM.Manager.Core.Piping;
+using AerBIM.Manager.Mcp;
 
-namespace PluginForRevit2022.Core.Annotations
+namespace AerBIM.Manager.Core.Annotations
 {
     internal sealed class AnnotationProfile
     {

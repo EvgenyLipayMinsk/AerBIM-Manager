@@ -13,15 +13,15 @@ class ReflectionSmoke
     static Assembly plugin;
     static string folder;
     static void Check(bool ok, string text) { if (!ok) throw new Exception(text); }
-    static object Args(Dictionary<string, object> values) => Activator.CreateInstance(plugin.GetType("PluginForRevit2022.Mcp.McpArgs"), new object[] { values });
+    static object Args(Dictionary<string, object> values) => Activator.CreateInstance(plugin.GetType("AerBIM.Manager.Mcp.McpArgs"), new object[] { values });
     static object Call(string type, string method, params object[] args)
     {
-        try { return plugin.GetType("PluginForRevit2022.Core." + type).GetMethod(method, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, args); }
+        try { return plugin.GetType("AerBIM.Manager.Core." + type).GetMethod(method, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, args); }
         catch (TargetInvocationException e) { throw e.InnerException; }
     }
     static Dictionary<string, object> Manage(Dictionary<string, object> values) => (Dictionary<string, object>)Call("ClashReportFileOperations", "Manage", null, "Test", Args(values));
     // Чистая геометрия общего модуля разводки аннотаций (Core/Annotations), без Revit.
-    static Type Layout(string name) => plugin.GetType("PluginForRevit2022.Core.Annotations." + name);
+    static Type Layout(string name) => plugin.GetType("AerBIM.Manager.Core.Annotations." + name);
     static object Make(string type, params object[] fieldValues)
     {
         object value = Activator.CreateInstance(Layout(type));
@@ -185,8 +185,8 @@ class ReflectionSmoke
         Check(Same("", "В21.1-5") == null && Same(null, "В21.1-5") == null && Same("В21.1-5", "  ") == null && Same(null, null) == null,
             "An empty value on either side must leave the decision to the system type.");
 
-        Type store = plugin.GetType("PluginForRevit2022.Core.Piping.PipeConnectionSettingsStore");
-        Type settingsType = plugin.GetType("PluginForRevit2022.Core.Piping.PipeConnectionSettings");
+        Type store = plugin.GetType("AerBIM.Manager.Core.Piping.PipeConnectionSettingsStore");
+        Type settingsType = plugin.GetType("AerBIM.Manager.Core.Piping.PipeConnectionSettings");
         object Parse(string json) => store.GetMethod("Parse", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public).Invoke(null, new object[] { json });
         object Get(object target, string name) => target.GetType().GetProperty(name).GetValue(target);
         // Старый JSON: ключи Systems и TapType удалены из модели, Worksets ещё нет.
@@ -247,7 +247,7 @@ class ReflectionSmoke
 
     static void CheckClashSpatialGrid()
     {
-        Type gridType = plugin.GetType("PluginForRevit2022.Core.Clashes.SpatialGrid`1").MakeGenericType(typeof(int));
+        Type gridType = plugin.GetType("AerBIM.Manager.Core.Clashes.SpatialGrid`1").MakeGenericType(typeof(int));
         object grid = Activator.CreateInstance(gridType, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic,
             null, new object[] { 10.0 }, null);
         var add = gridType.GetMethod("Add", new[] { typeof(int), typeof(double), typeof(double), typeof(double), typeof(double) });
@@ -272,7 +272,7 @@ class ReflectionSmoke
 
     static void CheckResizeConnectors()
     {
-        var method = plugin.GetType("PluginForRevit2022.Core.Piping.PipeBranchResize")
+        var method = plugin.GetType("AerBIM.Manager.Core.Piping.PipeBranchResize")
             .GetMethod("ShouldResizeConnector", BindingFlags.Static | BindingFlags.NonPublic);
         var parameters = method.GetParameters();
         bool Resize(string connector, string shape, bool grows) => (bool)method.Invoke(null, new object[] {
@@ -286,8 +286,8 @@ class ReflectionSmoke
 
     static void CheckBranchTopology()
     {
-        Type nodeType = plugin.GetType("PluginForRevit2022.Core.Piping.BranchNode");
-        Type kindType = plugin.GetType("PluginForRevit2022.Core.Piping.BranchNodeKind");
+        Type nodeType = plugin.GetType("AerBIM.Manager.Core.Piping.BranchNode");
+        Type kindType = plugin.GetType("AerBIM.Manager.Core.Piping.BranchNodeKind");
         var graph = new Dictionary<long, object>();
         void Node(long id, string kind, bool horizontal, double length, bool junction, params long[] neighbors) =>
             graph.Add(id, Activator.CreateInstance(nodeType, id, Enum.Parse(kindType, kind), horizontal, length, junction, neighbors));
@@ -420,7 +420,7 @@ class ReflectionSmoke
             Check((double)power.Invoke(null, new object[] { "0.5 KW" }) == 500, "SOUE Latin kW");
             foreach (string invalid in new[] { "100В 3Вт", "3", "3 V", "3 W 5 W" })
                 Check(power.Invoke(null, new object[] { invalid }) == null, "Invalid SOUE power accepted: " + invalid);
-            var grouping = plugin.GetType("PluginForRevit2022.Core.LineGrouping").GetMethod("TryParse", BindingFlags.NonPublic | BindingFlags.Static);
+            var grouping = plugin.GetType("AerBIM.Manager.Core.LineGrouping").GetMethod("TryParse", BindingFlags.NonPublic | BindingFlags.Static);
             object[] ParseGrouping(string text) { var a = new object[] { text, 0, 0 }; return new object[] { grouping.Invoke(null, a), a[1], a[2] }; }
             var parsed = ParseGrouping("СПС_АЛС.01.2");
             Check((bool)parsed[0] && (int)parsed[1] == 1 && (int)parsed[2] == 2, "Grouping 01.2");
@@ -429,12 +429,12 @@ class ReflectionSmoke
             Check(!(bool)ParseGrouping("АЛС.1")[0], "Grouping with two parts accepted");
             Check(!(bool)ParseGrouping("A.B.x.2")[0], "Grouping with non-numeric controller accepted");
             Check(!(bool)ParseGrouping(null)[0] && !(bool)ParseGrouping("  ")[0], "Empty grouping accepted");
-            var sameComments = plugin.GetType("PluginForRevit2022.Core.CommentsKey").GetMethod("Same", BindingFlags.NonPublic | BindingFlags.Static);
+            var sameComments = plugin.GetType("AerBIM.Manager.Core.CommentsKey").GetMethod("Same", BindingFlags.NonPublic | BindingFlags.Static);
             bool Same(string a, string b) => (bool)sameComments.Invoke(null, new object[] { a, b });
             Check(Same(" A ", "a") && Same(null, "") && !Same("A B", "A  B") && !Same("A", "B"), "Comments comparison rule");
-            var account = new PluginForRevit2022.Core.MarkingAccount();
-            account.Families.Add(new PluginForRevit2022.Core.FamilySetting { Name = "test", Aps = true, Zkps = false });
-            var patchType = plugin.GetType("PluginForRevit2022.Core.FamilySettingPatch");
+            var account = new AerBIM.Manager.Core.MarkingAccount();
+            account.Families.Add(new AerBIM.Manager.Core.FamilySetting { Name = "test", Aps = true, Zkps = false });
+            var patchType = plugin.GetType("AerBIM.Manager.Core.FamilySettingPatch");
             var patch = Activator.CreateInstance(patchType, true);
             patchType.GetProperty("Name").SetValue(patch, "test");
             patchType.GetProperty("Bco").SetValue(patch, "X");
@@ -444,7 +444,7 @@ class ReflectionSmoke
             patchType.GetProperty("HasZkps").SetValue(patch, true);
             patchType.GetMethod("Apply").Invoke(patch, new object[] { account });
             Check(account.Families.Single().Zkps == null, "Explicit null did not reset ZKPS");
-            var oldProfile = (PluginForRevit2022.Core.MarkingAccount)Call("MarkingSettings", "ParseSettings",
+            var oldProfile = (AerBIM.Manager.Core.MarkingAccount)Call("MarkingSettings", "ParseSettings",
                 "{\"Families\":[],\"Journal\":{\"ApsPercent\":12}}", "smoke", false, false);
             var reportProperty = oldProfile.GetType().GetProperty("ReadReport", BindingFlags.NonPublic | BindingFlags.Instance);
             object readReport = reportProperty.GetValue(oldProfile);
@@ -455,7 +455,7 @@ class ReflectionSmoke
             string profile = Path.Combine(folder, "newer-profile.json");
             const string newerJson = "{\"SchemaVersion\":99,\"Families\":[],\"Journal\":{\"SouyePercent\":45},\"future\":true}";
             File.WriteAllText(profile, newerJson);
-            var newerProfile = (PluginForRevit2022.Core.MarkingAccount)Call("MarkingSettings", "ParseSettings", newerJson, "smoke", false, false);
+            var newerProfile = (AerBIM.Manager.Core.MarkingAccount)Call("MarkingSettings", "ParseSettings", newerJson, "smoke", false, false);
             object newerReport = reportProperty.GetValue(newerProfile);
             Check(newerProfile.SchemaVersion == 99 && newerProfile.Journal.SouyePercent == 45 &&
                 newerReport.GetType().GetProperty("Status").GetValue(newerReport).ToString() == "Newer", "Read newer profile");
@@ -525,7 +525,7 @@ class ReflectionSmoke
                 sheet.Cells[2, 1, 2, 13].Copy(sheet.Cells[3, 1, 3, 13]); Check(!(bool)Compare()["ok"], "Duplicate Excel endpoints missed");
                 sheet.Cells[3, 1, 3, 13].Clear(); Check((bool)Compare()["ok"], "Empty formatted row counted as cable");
 
-                var failureType = plugin.GetType("PluginForRevit2022.Core.TunnelFailure", true);
+                var failureType = plugin.GetType("AerBIM.Manager.Core.TunnelFailure", true);
                 object failure = Activator.CreateInstance(failureType, true);
                 failureType.GetProperty("FromDeviceId").SetValue(failure, 31L);
                 failureType.GetProperty("ToDeviceId").SetValue(failure, 32L);

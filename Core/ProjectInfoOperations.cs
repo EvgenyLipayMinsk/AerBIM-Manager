@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using Autodesk.Revit.DB;
 
-namespace PluginForRevit2022.Core
+namespace AerBIM.Manager.Core
 {
     /// <summary>Сведения о проекте и виде, рабочие наборы, стадии, статистика, «здоровье» модели, связи.</summary>
     internal static class ProjectInfoOperations

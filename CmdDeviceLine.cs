@@ -8,10 +8,10 @@ using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Autodesk.Revit.UI.Selection;
-using PluginForRevit2022.Core;
+using AerBIM.Manager.Core;
 using Grid = System.Windows.Controls.Grid;
 
-namespace PluginForRevit2022
+namespace AerBIM.Manager
 {
     /// <summary>Выбор устройств: только из указанного набора или, наоборот, все устройства кроме него.</summary>
     internal sealed class LineDeviceFilter : ISelectionFilter

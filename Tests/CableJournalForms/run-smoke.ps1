@@ -9,7 +9,7 @@ $testOutput = Join-Path $env:TEMP ('AerBIM-JournalForms-' + [guid]::NewGuid().To
 New-Item -ItemType Directory -Path $testOutput | Out-Null
 if (-not $ReleaseBin) { $ReleaseBin = Join-Path $root 'bin\Release R2022' }
 Copy-Item -Path (Join-Path $ReleaseBin '*.dll') -Destination $testOutput
-& $csc /nologo /target:exe "/out:$testOutput\smoke.exe" "/r:$testOutput\EPPlus.dll" "/r:$testOutput\PluginForRevit2022.dll" /r:System.Drawing.dll /r:System.ComponentModel.DataAnnotations.dll "$PSScriptRoot\FormSmoke.cs"
+& $csc /nologo /target:exe "/out:$testOutput\smoke.exe" "/r:$testOutput\EPPlus.dll" "/r:$testOutput\AerBIM.Manager.dll" /r:System.Drawing.dll /r:System.ComponentModel.DataAnnotations.dll "$PSScriptRoot\FormSmoke.cs"
 if ($LASTEXITCODE -ne 0) { throw 'Smoke test compilation failed' }
 & "$testOutput\smoke.exe" test "$testOutput\output" $root
 if ($LASTEXITCODE -ne 0) { throw 'Smoke tests failed' }
@@ -23,7 +23,7 @@ $commonRoutes = [regex]::Match($source, '(?ms)^        internal static HashSet<G
 if (!$commonTypes -or !$commonRoutes) { throw 'Production common-shaft calculation not found' }
 $openJoint = [regex]::Match($source, '(?ms)^        internal static IReadOnlyList<\(long First, long Second, double DistanceMm\)> FindNearestOpenJoint.*?^        internal static IReadOnlyList<\(long First, long Second, double DistanceMm\)> RankOpenJointPairs.*?^        \}').Value
 if (!$openJoint) { throw 'Production nearest open joint diagnosis not found' }
-$unit = 'using System.Linq; using PluginForRevit2022.Core;' + [char]10 + $unit.Substring(0, $unit.LastIndexOf('} }')) + $commonTypes + $commonRoutes + $openJoint + '} }'
+$unit = 'using System.Linq; using AerBIM.Manager.Core;' + [char]10 + $unit.Substring(0, $unit.LastIndexOf('} }')) + $commonTypes + $commonRoutes + $openJoint + '} }'
 $graphSource = Join-Path $testOutput 'ProductionGraph.cs'
 Set-Content -LiteralPath $graphSource -Value $unit -Encoding UTF8
 $cableWalk = Get-Content (Join-Path $root 'Core\CableWalk.cs') -Raw -Encoding UTF8
@@ -34,7 +34,7 @@ $tunnelPlan = [regex]::Match($cableWalk, '(?ms)^        internal static void Con
 $planDistance = [regex]::Match($cableWalk, '(?m)^        private static double Plan\(XYZ a, XYZ b\).*?;').Value
 if (!$tunnelPlan -or !$planDistance -or !$tunnelHints -or !$tunnelTypes -or $tunnelConstants.Count -ne 4) { throw 'Production tunnel planner not found' }
 $tunnelSource = Join-Path $testOutput 'ProductionTunnelPlanner.cs'
-$tunnelUnit = "using System; using System.Linq; using System.Collections.Generic;\nnamespace PluginForRevit2022.Core {\n"
+$tunnelUnit = "using System; using System.Linq; using System.Collections.Generic;\nnamespace AerBIM.Manager.Core {\n"
 $tunnelUnit = $tunnelUnit.Replace('\n', [string][char]10) + $tunnelHints + "internal static class CableWalk {" + [char]10 + ($tunnelConstants -join [char]10) + [char]10 + $tunnelTypes + $tunnelPlan + $planDistance + ' } }'
 Set-Content -LiteralPath $tunnelSource -Value $tunnelUnit -Encoding UTF8
 & $csc /nologo /target:exe "/out:$testOutput\graph-smoke.exe" $graphSource $tunnelSource "$PSScriptRoot\GraphSmoke.cs" "$root\Core\ApsAddressBlock.cs" "$root\Core\Rounding.cs" "$root\Core\NaturalOrder.cs" "$root\Core\CableJournal\Models\CableInstallation.cs" "$root\Core\CableJournal\Models\RouteTraceSegment.cs" "$root\Core\CableJournal\Services\ShaftRouteFinder.cs"

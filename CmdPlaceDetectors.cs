@@ -9,12 +9,12 @@ using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Autodesk.Revit.UI.Selection;
-using PluginForRevit2022.Core;
+using AerBIM.Manager.Core;
 using ComboBox = System.Windows.Controls.ComboBox;
 using TextBox = System.Windows.Controls.TextBox;
 using Control = System.Windows.Controls.Control;
 
-namespace PluginForRevit2022
+namespace AerBIM.Manager
 {
     /// <summary>Размещение извещателей в одном помещении кликом на плане.</summary>
     [Transaction(TransactionMode.Manual)]

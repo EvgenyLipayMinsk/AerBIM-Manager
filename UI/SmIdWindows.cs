@@ -10,14 +10,14 @@ using Autodesk.Revit.ApplicationServices;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Microsoft.Win32;
-using PluginForRevit2022.Core;
+using AerBIM.Manager.Core;
 using Binding = System.Windows.Data.Binding;
 using Grid = System.Windows.Controls.Grid;
 using TextBox = System.Windows.Controls.TextBox;
 using Panel = System.Windows.Controls.Panel;
 using Application = Autodesk.Revit.ApplicationServices.Application;
 
-namespace PluginForRevit2022.UI
+namespace AerBIM.Manager.UI
 {
     /// <summary>Общая раскладка окон SM_ID.</summary>
     internal static class SmIdUi

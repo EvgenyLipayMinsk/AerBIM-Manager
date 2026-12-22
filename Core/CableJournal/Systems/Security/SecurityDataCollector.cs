@@ -1,5 +1,5 @@
-using PluginForRevit2022.Core;
-using TaskDialog = PluginForRevit2022.Core.CableJournal.JournalDialog;
+using AerBIM.Manager.Core;
+using TaskDialog = AerBIM.Manager.Core.CableJournal.JournalDialog;
 using ARBM.CableJournalExporter.Models;
 using ARBM.CableJournalExporter.Revit;
 using ARBM.CableJournalExporter.Systems.Security.Models;
@@ -248,7 +248,7 @@ namespace ARBM.CableJournalExporter.Services
                 .Where(x => x.SuperComponent == null) // вложенные семейства — часть родителя
                 .Where(c =>
                 {
-                    return PluginForRevit2022.Core.CommentsKey.Matches(c, param);
+                    return AerBIM.Manager.Core.CommentsKey.Matches(c, param);
                 })
                 .ToList();
 
@@ -321,7 +321,7 @@ namespace ARBM.CableJournalExporter.Services
                 .Where(x => x.SuperComponent == null) // вложенные семейства — часть родителя
                 .Where(d =>
                 {
-                    if (!PluginForRevit2022.Core.CommentsKey.Matches(d, param))
+                    if (!AerBIM.Manager.Core.CommentsKey.Matches(d, param))
                         return false;
 
                     return Complete(d);

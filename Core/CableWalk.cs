@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Autodesk.Revit.DB;
 
-namespace PluginForRevit2022.Core
+namespace AerBIM.Manager.Core
 {
     internal enum TunnelHintKind
     {
@@ -474,12 +474,12 @@ namespace PluginForRevit2022.Core
                 catch (InvalidOperationException repositoryRuleException)
                 {
                     // Неподходящий параметр сторонней трассы не должен менять результат расчёта.
-                    PluginForRevit2022.Core.PluginLog.Warn("CableWalk.handled", repositoryRuleException.Message);
+                    AerBIM.Manager.Core.PluginLog.Warn("CableWalk.handled", repositoryRuleException.Message);
                 }
                 catch (Autodesk.Revit.Exceptions.ApplicationException repositoryRuleException)
                 {
                     // Сторонняя геометрия может быть недоступна для диагностического чтения.
-                    PluginForRevit2022.Core.PluginLog.Warn("CableWalk.handled", repositoryRuleException.Message);
+                    AerBIM.Manager.Core.PluginLog.Warn("CableWalk.handled", repositoryRuleException.Message);
                 }
             }
             return spans;

@@ -4,10 +4,10 @@ using System.Linq;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Plumbing;
 using Autodesk.Revit.UI;
-using PluginForRevit2022.Core.Clashes;
-using static PluginForRevit2022.Core.Piping.PipeGeometry;
+using AerBIM.Manager.Core.Clashes;
+using static AerBIM.Manager.Core.Piping.PipeGeometry;
 
-namespace PluginForRevit2022.Core.Piping
+namespace AerBIM.Manager.Core.Piping
 {
     /// <summary>Выделенное соединение: что удаляется при перестройке, к чему оно было подключено и с чем пересекается.</summary>
     internal sealed class RebuildCheck

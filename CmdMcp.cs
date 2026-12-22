@@ -2,9 +2,9 @@ using System;
 using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
-using PluginForRevit2022.Mcp;
+using AerBIM.Manager.Mcp;
 
-namespace PluginForRevit2022
+namespace AerBIM.Manager
 {
     /// <summary>Кнопка «MCP вкл/выкл»: открывает или закрывает порт для MCP-сервера.</summary>
     [Transaction(TransactionMode.Manual)]

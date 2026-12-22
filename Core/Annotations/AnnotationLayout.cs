@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace PluginForRevit2022.Core.Annotations
+namespace AerBIM.Manager.Core.Annotations
 {
     /// <summary>Причины блокировки места аннотации (ключи отчётов blockedBy / primaryBlocker).</summary>
     internal static class ObstacleKind

@@ -40,7 +40,7 @@ Smoke (в `Tests\CableJournalForms\FormSmoke.cs` или отдельный): `Т
 - `ElementId` только через `RevitIds`. Код, зависящий от версии, только в `Core/RevitCompat.cs`. Параметры писать через `RevitText.TrySet`, «Комментарии» не затирать пустым.
 - Любое изменение модели в Transaction со статусом, без вложенных транзакций. MCP: `dryRun=true` по умолчанию; новый инструмент — `McpCommandExecutor.cs` + `tools.json`.
 - Исключения не глотать: причина в `PluginLog` или в сообщении. Решение общее, без подгонки под тестовую модель.
-- Новый `.cs` добавить в `PluginForRevit2022.csproj`. При новом модуле обновить `docs/architecture.md`.
+- Новый `.cs` добавить в `AerBIM.Manager.csproj`. При новом модуле обновить `docs/architecture.md`.
 
 ## Порядок работы и запреты
 

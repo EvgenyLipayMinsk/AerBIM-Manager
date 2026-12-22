@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using PluginForRevit2022.Core;
+using AerBIM.Manager.Core;
 using ARBM.CableJournalExporter.Models;
 using ARBM.CableJournalExporter.Services;
 
@@ -38,7 +38,7 @@ namespace Autodesk.Revit.DB
         public Element Symbol;
     }
 }
-namespace PluginForRevit2022.Core
+namespace AerBIM.Manager.Core
 {
     internal static class PluginParameterCheck { public const string AddressCountName = "ARBM_SP_AddressCount"; }
     internal static class RevitText

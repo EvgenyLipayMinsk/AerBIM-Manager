@@ -2,7 +2,7 @@
   "mcpServers": {
     "aerbim-revit": {
       "command": "node",
-      "args": ["C:\\Program Files\\AerBIM\\PluginForRevit\\McpServer\\index.js"],
+      "args": ["C:\\Program Files\\AerBIM\\AerBIM Manager\\McpServer\\index.js"],
       "env": { "AERBIM_MCP_PORT": "8965" }
     }
   }

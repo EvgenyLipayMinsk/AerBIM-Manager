@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Autodesk.Revit.DB;
 
-namespace PluginForRevit2022.Core
+namespace AerBIM.Manager.Core
 {
     internal static class SouyeRouteJointDiagnostics
     {
@@ -78,7 +78,7 @@ namespace PluginForRevit2022.Core
                 catch (Autodesk.Revit.Exceptions.InvalidOperationException repositoryRuleException)
                 {
                     // У отдельных кривых нет единственной нормальной проекции. Показываем ближайший конец и отмечаем это в ответе.
-                    PluginForRevit2022.Core.PluginLog.Warn("SouyeRouteJointDiagnostics.handled", repositoryRuleException.Message);
+                    AerBIM.Manager.Core.PluginLog.Warn("SouyeRouteJointDiagnostics.handled", repositoryRuleException.Message);
                 }
 
                 XYZ planPoint = a;

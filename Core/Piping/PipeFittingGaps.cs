@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Plumbing;
-using static PluginForRevit2022.Core.Piping.PipeGeometry;
+using static AerBIM.Manager.Core.Piping.PipeGeometry;
 
-namespace PluginForRevit2022.Core.Piping
+namespace AerBIM.Manager.Core.Piping
 {
     /// <summary>
     /// Свободный патрубок соединительной детали или арматуры, или свободный конец трубы, который смотрит на такой патрубок.

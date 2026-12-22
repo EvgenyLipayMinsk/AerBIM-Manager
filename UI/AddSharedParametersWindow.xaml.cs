@@ -7,10 +7,10 @@ using System.Windows;
 using System.Windows.Data;
 using Autodesk.Revit.DB;
 using Microsoft.Win32;
-using PluginForRevit2022.Core;
+using AerBIM.Manager.Core;
 using RevitApplication = Autodesk.Revit.ApplicationServices.Application;
 
-namespace PluginForRevit2022.UI
+namespace AerBIM.Manager.UI
 {
     /// <summary>
     /// Окно «Добавить параметры из ФОП». Логика — в SharedParameterOperations (её же вызывает MCP).

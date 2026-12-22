@@ -1,6 +1,15 @@
-﻿# SM_ID для системы мониторинга: этапы 1–5 (2026-12-22)
+﻿# Переименование в AerBIM Manager (2026-12-22)
 
-Спецификация: `docs/sm-id-spec.md`. Код не закоммичен (ветка `fix/critical-issues`).
+- Пространство имён, сборка и файлы проекта: `AerBIM.Manager` (`AerBIM.Manager.csproj`, `.sln`, `.addin`). Название продукта и папка репозитория: `AerBIM Manager` (`D:\Visual Studio\AerBIM Manager`).
+- Настройки: `%AppData%\AerBIM\AerBIM Manager`. При запуске `Core/PluginFolders.cs` копирует их из `%AppData%\AerBIM\PluginForRevit`; старая папка не удаляется.
+- Установка: `C:\Program Files\AerBIM\AerBIM Manager`. Старый манифест `PluginForRevit2022.addin` убирают `deploy-dev.ps1` и Debug-сборка.
+- GUID, схемы Extensible Storage, VendorId и имя MCP-сервера не менялись.
+- Удалён `SetupProject` (старый установщик 2023 года, его заменил WiX в `Installer`), он есть в истории git.
+- Проверено до переименования папки: Release R2021–R2024, RepositoryRules (0 нарушений), SmId (39), CableJournalForms, McpDiagnostics на 2021–2024, schema-smoke (130). В Revit не проверено, MSI не собирался.
+
+# SM_ID для системы мониторинга: этапы 1–5 (2026-12-22)
+
+Спецификация: `docs/sm-id-spec.md`. Код закоммичен: `8149ed7`.
 
 ## Сделано
 - Ядро без Revit `Core/SmId/SmIdRules.cs`, тесты `Tests/SmId/run-smoke.ps1` (31 проверка).

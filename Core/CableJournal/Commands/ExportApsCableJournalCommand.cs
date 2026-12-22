@@ -10,8 +10,8 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using PluginForRevit2022.Core;
-using PluginForRevit2022.Core.CableJournal;
+using AerBIM.Manager.Core;
+using AerBIM.Manager.Core.CableJournal;
 using RevitTaskDialog = Autodesk.Revit.UI.TaskDialog;
 using System.Text;
 using System.Threading;
@@ -97,7 +97,7 @@ namespace ARBM.CableJournalExporter.Commands
                 // Используем null-conditional оператор (?.) для безопасного доступа
                 // EN: Extract the value of "Comments" parameter (Revit system parameter)
                 // Use null-conditional operator (?.) for safe access
-                string paramValue = PluginForRevit2022.Core.CommentsKey.Of(picked);
+                string paramValue = AerBIM.Manager.Core.CommentsKey.Of(picked);
 
                 // Проверяем, что значение Comments непусто
                 // EN: Verify that Comments value is not empty
@@ -152,7 +152,7 @@ namespace ARBM.CableJournalExporter.Commands
                     return Result.Cancelled;
                 }
 
-                var reviews = new List<PluginForRevit2022.LineConnectionWindow.Line>();
+                var reviews = new List<AerBIM.Manager.LineConnectionWindow.Line>();
                 var selected = (from controller in apsControllersWithLoops
                                 from loop in controller.Loops
                                 let key = LineConnectionOrder.ApsKey(loop)
@@ -199,13 +199,13 @@ namespace ARBM.CableJournalExporter.Commands
                         return Result.Cancelled;
                     }
 
-                    reviews.Add(PluginForRevit2022.LineManagerWindow.PrepareConnection(doc, entry.key, devices, entry.controller.Controller.Element,
+                    reviews.Add(AerBIM.Manager.LineManagerWindow.PrepareConnection(doc, entry.key, devices, entry.controller.Controller.Element,
                         entry.controller.ControllerId.ToString(), entry.loop.TypeLoop == TypeLoop.Annular, saved: saved));
                 }
 
                 if (reviews.Count > 0)
                 {
-                    if (new PluginForRevit2022.LineConnectionWindow(reviews, "Сформировать КЖ",
+                    if (new AerBIM.Manager.LineConnectionWindow(reviews, "Сформировать КЖ",
                         commandData.Application.MainWindowHandle, title: ConnectionTitle).ShowDialog() != true) return Result.Cancelled;
 
                     foreach (var review in reviews)
@@ -226,7 +226,7 @@ namespace ARBM.CableJournalExporter.Commands
                 // Перед построением графов и расчётом длин указываем операцию
                 cancelMonitor.SetCurrentOperation("BuildRecordsAndGraphs");
 
-                var builder = new ApsCableRecordBuilder(parser, doc, mode, PluginForRevit2022.Core.MarkingSettings.CableFactor("aps"));
+                var builder = new ApsCableRecordBuilder(parser, doc, mode, AerBIM.Manager.Core.MarkingSettings.CableFactor("aps"));
                 List<CableRecord> records = null;
                 try
                 {
@@ -284,7 +284,7 @@ namespace ARBM.CableJournalExporter.Commands
                         System.Windows.MessageBox.Show("Некоторые длины рассчитаны с обходом разрыва или по прямой. Они будут выделены в журнале. Продолжить выгрузку?",
                             "КЖ по подключению", System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Warning) != System.Windows.MessageBoxResult.Yes)
                         return Result.Cancelled;
-                    PluginForRevit2022.Core.MarkingSettings.ApplyLineReserve(records);
+                    AerBIM.Manager.Core.MarkingSettings.ApplyLineReserve(records);
                     if (reviews.Count == 0) exporter.ExportCableRecords(templatePath, savePath, records);
                     else
                     {
@@ -333,7 +333,7 @@ namespace ARBM.CableJournalExporter.Commands
             finally
             {
                 // Отключаем сторожевой таймер
-                try { watchdog?.Dispose(); } catch (Exception repositoryRuleException) {  PluginForRevit2022.Core.PluginLog.Warn("ExportApsCableJournalCommand.handled", repositoryRuleException.Message); }
+                try { watchdog?.Dispose(); } catch (Exception repositoryRuleException) {  AerBIM.Manager.Core.PluginLog.Warn("ExportApsCableJournalCommand.handled", repositoryRuleException.Message); }
             }
         }
 

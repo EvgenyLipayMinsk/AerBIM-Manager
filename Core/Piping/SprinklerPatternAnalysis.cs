@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
-using static PluginForRevit2022.Core.Piping.PipeGeometry;
+using static AerBIM.Manager.Core.Piping.PipeGeometry;
 
-namespace PluginForRevit2022.Core.Piping
+namespace AerBIM.Manager.Core.Piping
 {
     /// <summary>
     /// Только чтение. Статистика готовых соединений оросителей: как ороситель подведён к ветке (вертикаль, вынос, врезка/тройник),

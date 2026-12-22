@@ -5,7 +5,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Autodesk.Revit.UI;
 
-namespace PluginForRevit2022.Mcp
+namespace AerBIM.Manager.Mcp
 {
     /// <summary>
     /// Связывает WebSocket-сервер, очередь команд Revit и кнопки на ленте.

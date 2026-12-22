@@ -2,7 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using Autodesk.Revit.UI;
 
-namespace PluginForRevit2022.Mcp
+namespace AerBIM.Manager.Mcp
 {
     /// <summary>
     /// Переносит команды из фонового потока WebSocket в UI-поток Revit:

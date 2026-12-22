@@ -7,7 +7,7 @@ using System.Net;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
-namespace PluginForRevit2022.Core.Clashes
+namespace AerBIM.Manager.Core.Clashes
 {
     /// <summary>Статус коллизии, который проставляет проектировщик в окне плагина.</summary>
     internal enum ClashStatus

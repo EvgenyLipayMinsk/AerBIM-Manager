@@ -4,10 +4,10 @@ using System.Windows.Interop;
 using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
-using PluginForRevit2022.Core;
-using PluginForRevit2022.UI;
+using AerBIM.Manager.Core;
+using AerBIM.Manager.UI;
 
-namespace PluginForRevit2022
+namespace AerBIM.Manager
 {
     /// <summary>Выдача SM_ID выделенным элементам или выбранным категориям вида.</summary>
     [Transaction(TransactionMode.Manual)]

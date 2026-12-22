@@ -1,4 +1,4 @@
-<Window x:Class="PluginForRevit2022.UI.AddSharedParametersWindow"
+<Window x:Class="AerBIM.Manager.UI.AddSharedParametersWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Добавить параметры из ФОП" Width="900" Height="680" MinWidth="700" MinHeight="500"

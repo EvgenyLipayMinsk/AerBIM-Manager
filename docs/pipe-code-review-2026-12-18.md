@@ -99,7 +99,7 @@
 ## Промт для Sonnet (пункты 1–7)
 
 ```
-Проект: D:\Visual Studio\PluginForRevit2022 (AerBIM, Revit 2021–2024, .NET 4.8). Соблюдай CLAUDE.md:
+Проект: D:\Visual Studio\AerBIM Manager (AerBIM, Revit 2021–2024, .NET 4.8). Соблюдай CLAUDE.md:
 - не выдумывай Revit API;
 - без вложенных транзакций;
 - ElementId только через RevitIds;
@@ -161,9 +161,9 @@
    - Комментарии существующих труб и оросителей не меняй.
 
 Проверки:
-- сборка Release R2024: MSBuild PluginForRevit2022.csproj "/p:Configuration=Release R2024" /p:Platform=AnyCPU /t:Rebuild /v:m;
+- сборка Release R2024: MSBuild AerBIM.Manager.csproj "/p:Configuration=Release R2024" /p:Platform=AnyCPU /t:Rebuild /v:m;
 - Tests\McpDiagnostics\run-smoke.ps1 -PluginDirectory "bin\Release R2024" -RevitDirectory "C:\Program Files\Autodesk\Revit 2024";
-- node Tests\McpDiagnostics\schema-smoke.mjs "D:\Visual Studio\PluginForRevit2022";
+- node Tests\McpDiagnostics\schema-smoke.mjs "D:\Visual Studio\AerBIM Manager";
 - Tests\RepositoryRules\run-smoke.ps1.
 В Revit не проверяй.
 Допиши в docs/handoff.md, что сделано и что не проверено в Revit.

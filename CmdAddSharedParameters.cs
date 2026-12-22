@@ -3,9 +3,9 @@ using System.Windows.Interop;
 using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
-using PluginForRevit2022.UI;
+using AerBIM.Manager.UI;
 
-namespace PluginForRevit2022
+namespace AerBIM.Manager
 {
     /// <summary>
     /// Кнопка «Параметры из ФОП»: добавляет общие параметры в проект (с привязкой к категориям)

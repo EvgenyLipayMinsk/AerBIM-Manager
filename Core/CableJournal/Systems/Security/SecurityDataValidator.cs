@@ -1,5 +1,5 @@
-﻿using PluginForRevit2022.Core;
-using TaskDialog = PluginForRevit2022.Core.CableJournal.JournalDialog;
+﻿using AerBIM.Manager.Core;
+using TaskDialog = AerBIM.Manager.Core.CableJournal.JournalDialog;
 using ARBM.CableJournalExporter.Models;
 using ARBM.CableJournalExporter.Systems.Security.Models;
 using Autodesk.Revit.DB;
@@ -32,7 +32,7 @@ namespace ARBM.CableJournalExporter.Services
         /// </summary>
         public static bool ValidateControllers(List<FamilyInstance> controllers, List<ControllerWithLoops> controllersWithLoops = null, string floorParameter = null)
         {
-            floorParameter = floorParameter ?? PluginForRevit2022.Core.MarkingSettings.CurrentFloorParameter();
+            floorParameter = floorParameter ?? AerBIM.Manager.Core.MarkingSettings.CurrentFloorParameter();
             var errors = new List<string>();
             var controllerNames = new Dictionary<string, List<ElementId>>();
 
@@ -165,7 +165,7 @@ namespace ARBM.CableJournalExporter.Services
         /// </summary>
         public static bool ValidateDevices(List<FamilyInstance> devices, string floorParameter = null)
         {
-            floorParameter = floorParameter ?? PluginForRevit2022.Core.MarkingSettings.CurrentFloorParameter();
+            floorParameter = floorParameter ?? AerBIM.Manager.Core.MarkingSettings.CurrentFloorParameter();
             var errors = new List<string>();
             var deviceKeys = new Dictionary<string, List<ElementId>>();
 

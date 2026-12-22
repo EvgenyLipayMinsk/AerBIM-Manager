@@ -7,7 +7,7 @@ using System.Text;
 using System.Threading;
 using System.Web.Script.Serialization;
 
-namespace PluginForRevit2022.Core.Clashes
+namespace AerBIM.Manager.Core.Clashes
 {
     /// <summary>
     /// Статусы и комментарии коллизий. Хранятся рядом с отчётом («отчёт.html.aerbim.json»), чтобы коллеги,

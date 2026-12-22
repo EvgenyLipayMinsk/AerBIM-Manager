@@ -1,4 +1,4 @@
-﻿using PluginForRevit2022.Core;
+﻿using AerBIM.Manager.Core;
 using ARBM.CableJournalExporter.Models;
 using ARBM.CableJournalExporter.Systems.Security.Models;
 using Autodesk.Revit.DB;
@@ -65,7 +65,7 @@ namespace ARBM.CableJournalExporter.Revit
         /// This parameter is used to determine the Revit level on which the element is located.
         /// The value can be either numeric (1, 2, 3...) or a textual level name.
         /// </summary>
-        internal string FloorParameter { get; } = PluginForRevit2022.Core.MarkingSettings.CurrentFloorParameter();
+        internal string FloorParameter { get; } = AerBIM.Manager.Core.MarkingSettings.CurrentFloorParameter();
 
         /// <summary>
         /// Имя параметра Revit, содержащего адрес устройства в системе.

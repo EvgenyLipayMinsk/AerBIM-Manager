@@ -2,7 +2,7 @@
 .SYNOPSIS
   Собирает AerBIM Manager и обновляет постоянную папку bin\Dev\R<версия>, на которую указывают манифесты Revit.
 .DESCRIPTION
-  Манифест %APPDATA%\Autodesk\Revit\Addins\<версия>\PluginForRevit2022.addin указывает на bin\Dev\R<версия>\PluginForRevit2022.dll.
+  Манифест %APPDATA%\Autodesk\Revit\Addins\<версия>\AerBIM.Manager.addin указывает на bin\Dev\R<версия>\AerBIM.Manager.dll.
   Скрипт при необходимости один раз исправляет манифест (старый сохраняется копией .bak-<время>). Дальше достаточно
   запускать скрипт после изменений кода и перезапускать Revit. Revit должен быть закрыт: он блокирует DLL.
 .EXAMPLE
@@ -34,19 +34,19 @@ foreach ($v in $Versions) {
     $config = "Release R$v"
     if (-not $NoBuild) {
         Write-Host "== Сборка $config"
-        & $msbuild (Join-Path $root 'PluginForRevit2022.csproj') "/p:Configuration=$config" /p:Platform=AnyCPU /t:Rebuild /v:m
+        & $msbuild (Join-Path $root 'AerBIM.Manager.csproj') "/p:Configuration=$config" /p:Platform=AnyCPU /t:Rebuild /v:m
         if ($LASTEXITCODE -ne 0) { throw "Сборка $config не удалась." }
     }
     $source = Join-Path $root "bin\$config"
     $target = Join-Path $devRoot "R$v"
-    if (-not (Test-Path (Join-Path $source 'PluginForRevit2022.dll'))) { throw "Нет собранной DLL: $source" }
+    if (-not (Test-Path (Join-Path $source 'AerBIM.Manager.dll'))) { throw "Нет собранной DLL: $source" }
     New-Item -ItemType Directory -Path $target -Force | Out-Null
     & robocopy $source $target /MIR /NFL /NDL /NJH /NJS /NP | Out-Null
     if ($LASTEXITCODE -ge 8) { throw "Копирование в $target не удалось (robocopy $LASTEXITCODE)." }
 
-    $dll = Join-Path $target 'PluginForRevit2022.dll'
+    $dll = Join-Path $target 'AerBIM.Manager.dll'
     $addinDir = Join-Path $env:APPDATA "Autodesk\Revit\Addins\$v"
-    $addin = Join-Path $addinDir 'PluginForRevit2022.addin'
+    $addin = Join-Path $addinDir 'AerBIM.Manager.addin'
     New-Item -ItemType Directory -Path $addinDir -Force | Out-Null
     $xmlText = @"
 <?xml version="1.0" encoding="utf-8"?>
@@ -55,7 +55,7 @@ foreach ($v in $Versions) {
     <Name>AerBIM Manager</Name>
     <Assembly>$dll</Assembly>
     <ClientId>E6966094-298D-4E0A-BE44-7283D558AFE2</ClientId>
-    <FullClassName>PluginForRevit2022.App</FullClassName>
+    <FullClassName>AerBIM.Manager.App</FullClassName>
     <VendorId>AerBIM</VendorId>
     <VendorDescription>Aerbim</VendorDescription>
   </AddIn>
@@ -68,8 +68,11 @@ foreach ($v in $Versions) {
         [IO.File]::WriteAllText($addin, $xmlText, (New-Object Text.UTF8Encoding($true)))
         Write-Host "Манифест $v обновлён: $dll"
     }
+    # Манифест с прежним названием проекта имеет тот же ClientId: вместе с новым даёт двойную загрузку.
+    $legacy = Join-Path $addinDir 'PluginForRevit2022.addin'
+    if (Test-Path $legacy) { Rename-Item $legacy ('PluginForRevit2022.addin.bak-' + (Get-Date -Format 'yyyyMMdd-HHmmss')) }
     $sha = (Get-FileHash $dll -Algorithm SHA256).Hash
-    $srcSha = (Get-FileHash (Join-Path $source 'PluginForRevit2022.dll') -Algorithm SHA256).Hash
+    $srcSha = (Get-FileHash (Join-Path $source 'AerBIM.Manager.dll') -Algorithm SHA256).Hash
     $status = if ($sha -eq $srcSha) { 'совпадает со сборкой' } else { 'НЕ совпадает со сборкой' }
     Write-Host "Revit $v : $dll`n  SHA-256 $sha ($status)"
 }

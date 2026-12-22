@@ -75,7 +75,7 @@
 - Внешние запросы идут через `ExternalEvent`.
 - `ElementId` преобразуем только через `RevitIds`.
 - Методы Revit API не выдумываем, сигнатуры сверяем для 2021–2024. Особо проверь: `IndependentTag.TagHeadPosition`, `HasLeader`, излом выноски (2021 `LeaderElbow`, 2022+ `GetLeaderElbow/SetLeaderElbow(Reference, XYZ)`), `Dimension.TextPosition`, `DimensionSegment.TextPosition`, `IsTextPositionAdjustable`, `ResetTextPosition`, `TextNote.Coord`, `TextNote.GetLeaders`. Отличия версий только в `Core/RevitCompat.cs`.
-- Регистрация в `Mcp/McpCommandExecutor.cs`, описание в `McpServer/tools.json`, новые `.cs` в `PluginForRevit2022.csproj`. Обнови `docs/architecture.md` и `docs/handoff.md`.
+- Регистрация в `Mcp/McpCommandExecutor.cs`, описание в `McpServer/tools.json`, новые `.cs` в `AerBIM.Manager.csproj`. Обнови `docs/architecture.md` и `docs/handoff.md`.
 
 ## Проверки
 

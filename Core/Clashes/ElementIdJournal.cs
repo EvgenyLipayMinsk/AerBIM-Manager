@@ -8,7 +8,7 @@ using Autodesk.Revit.ApplicationServices;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Events;
 
-namespace PluginForRevit2022.Core.Clashes
+namespace AerBIM.Manager.Core.Clashes
 {
     /// <summary>
     /// Журнал замены ID лотков и коробов. Для исправления коллизии разделённые лотки соединяют и снова разделяют —
@@ -130,7 +130,7 @@ namespace PluginForRevit2022.Core.Clashes
                     if (central != null) path = ModelPathUtils.ConvertModelPathToUserVisiblePath(central);
                 }
             }
-            catch (Exception repositoryRuleException) { /* облачная модель — берём локальный путь */  PluginForRevit2022.Core.PluginLog.Warn("ElementIdJournal.handled", repositoryRuleException.Message); }
+            catch (Exception repositoryRuleException) { /* облачная модель — берём локальный путь */  AerBIM.Manager.Core.PluginLog.Warn("ElementIdJournal.handled", repositoryRuleException.Message); }
             return ClashRevit.Normalize(string.IsNullOrEmpty(path) ? doc.Title : path);
         }
 
@@ -173,7 +173,7 @@ namespace PluginForRevit2022.Core.Clashes
                             if (other.Owner is MEPCurve && other.Owner.Id != e.Id) fit.Trays.Add(RevitIds.IdOf(other.Owner.Id));
                     }
             }
-            catch (Exception repositoryRuleException) { /* без связей — сопоставим по месту */  PluginForRevit2022.Core.PluginLog.Warn("ElementIdJournal.handled", repositoryRuleException.Message); }
+            catch (Exception repositoryRuleException) { /* без связей — сопоставим по месту */  AerBIM.Manager.Core.PluginLog.Warn("ElementIdJournal.handled", repositoryRuleException.Message); }
             return fit;
         }
 

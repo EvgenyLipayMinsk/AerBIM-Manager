@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Autodesk.Revit.DB;
-using PluginForRevit2022.Core.Clashes;
-using static PluginForRevit2022.Core.Piping.PipeGeometry;
+using AerBIM.Manager.Core.Clashes;
+using static AerBIM.Manager.Core.Piping.PipeGeometry;
 
-namespace PluginForRevit2022.Core
+namespace AerBIM.Manager.Core
 {
     internal sealed class ClashRequest
     {

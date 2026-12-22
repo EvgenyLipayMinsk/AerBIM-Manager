@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 
-namespace PluginForRevit2022.Core.Clashes
+namespace AerBIM.Manager.Core.Clashes
 {
     internal static class IdJournalText
     {

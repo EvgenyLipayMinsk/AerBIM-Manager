@@ -1,10 +1,10 @@
 ﻿using System.Collections.Generic;
 using System.Runtime.CompilerServices;
-using PluginForRevit2022.Core;
+using AerBIM.Manager.Core;
 using Autodesk.Revit.UI;
-using PluginForRevit2022.UI;
+using AerBIM.Manager.UI;
 
-namespace PluginForRevit2022
+namespace AerBIM.Manager
 {
     internal class App : IExternalApplication
     {
@@ -24,6 +24,7 @@ namespace PluginForRevit2022
         [MethodImpl(MethodImplOptions.NoInlining)]
         private Result StartUp(UIControlledApplication application)
         {
+            Core.PluginFolders.MigrateLegacy(); // до первой записи в журнал новой папки
             Core.PluginLog.Cleanup();
             Core.PluginLog.Info("revit.startup", $"{application.ControlledApplication.VersionName} {application.ControlledApplication.VersionBuild} | плагин " +
                 System.Reflection.Assembly.GetExecutingAssembly().GetName().Version + " | " + System.Environment.MachineName);
@@ -39,7 +40,7 @@ namespace PluginForRevit2022
 
             PushButtonData Button(string id, string text, string command, string icon, string tip, string details = null)
             {
-                var data = new PushButtonData(id, text, asm, "PluginForRevit2022." + command)
+                var data = new PushButtonData(id, text, asm, "AerBIM.Manager." + command)
                 {
                     LargeImage = RibbonIcons.Large(icon),
                     Image = RibbonIcons.Small(icon),
@@ -165,7 +166,7 @@ namespace PluginForRevit2022
 
             #region MCP: соединение с ИИ-клиентом
             var mcpPanel = application.CreateRibbonPanel(tabName, "MCP");
-            var toggleData = new PushButtonData("MCP Toggle", "MCP выкл", asm, "PluginForRevit2022.CmdMcpToggle");
+            var toggleData = new PushButtonData("MCP Toggle", "MCP выкл", asm, "AerBIM.Manager.CmdMcpToggle");
             IList<RibbonItem> mcp = mcpPanel.AddStackedItems(toggleData,
                 Button("MCP Reset", "Сброс MCP", "CmdMcpReset", "reset",
                     "Разорвать текущее MCP-подключение и заново открыть порт " + Mcp.McpHost.Port + ".",

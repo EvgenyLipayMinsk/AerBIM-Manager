@@ -4,7 +4,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
-namespace PluginForRevit2022.UI
+namespace AerBIM.Manager.UI
 {
     /// <summary>
     /// Значки ленты в стиле Revit: тонкие линии на прозрачном фоне, основной цвет — серый, одна деталь — акцент.
@@ -49,7 +49,7 @@ namespace PluginForRevit2022.UI
         public static BitmapSource Small(string name, Color? accent = null) => Render(name, 16, accent ?? Accent);
 
         /// <summary>Цвет линий: тёмно-серый на светлой ленте, светло-серый на тёмной (Revit 2024).</summary>
-        private static Color Body() => PluginForRevit2022.Core.RevitCompat.IsDarkRibbon()
+        private static Color Body() => AerBIM.Manager.Core.RevitCompat.IsDarkRibbon()
             ? Color.FromRgb(211, 209, 199)
             : Color.FromRgb(68, 68, 65);
 

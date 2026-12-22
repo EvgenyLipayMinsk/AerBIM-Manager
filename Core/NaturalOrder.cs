@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace PluginForRevit2022.Core
+namespace AerBIM.Manager.Core
 {
     internal sealed class NaturalOrder : IComparer<string>
     {

@@ -4,7 +4,7 @@ using System.Linq;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Plumbing;
 
-namespace PluginForRevit2022.Core.Piping
+namespace AerBIM.Manager.Core.Piping
 {
     /// <summary>Общие помощники по трубам: допуски, категории, системы, коннекторы и чистая геометрия над XYZ.</summary>
     internal static class PipeGeometry

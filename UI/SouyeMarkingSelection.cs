@@ -7,12 +7,12 @@ using System.Windows.Interop;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Autodesk.Revit.UI.Selection;
-using PluginForRevit2022.Core;
-using PluginForRevit2022.UI;
+using AerBIM.Manager.Core;
+using AerBIM.Manager.UI;
 using ComboBox = System.Windows.Controls.ComboBox;
 using View = Autodesk.Revit.DB.View;
 
-namespace PluginForRevit2022
+namespace AerBIM.Manager
 {
     internal static class SouyeMarkingSelection
     {
@@ -132,7 +132,7 @@ namespace PluginForRevit2022
                             catch (Autodesk.Revit.Exceptions.OperationCanceledException repositoryRuleException)
                             {
                                 // Выход из штатного выбора возвращает к списку без записи маркировки.
-                                PluginForRevit2022.Core.PluginLog.Info("SouyeMarkingSelection.handled", repositoryRuleException.Message);
+                                AerBIM.Manager.Core.PluginLog.Info("SouyeMarkingSelection.handled", repositoryRuleException.Message);
                             }
                             step = Ask(doc, owner, views, target, selected, request, showOrder);
                         }

@@ -1,7 +1,7 @@
 using ARBM.CableJournalExporter.Systems.Souye.Models;
 using Autodesk.Revit.DB;
-using PluginForRevit2022.Core;
-using PluginForRevit2022.Core.CableJournal;
+using AerBIM.Manager.Core;
+using AerBIM.Manager.Core.CableJournal;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -288,11 +288,11 @@ namespace ARBM.CableJournalExporter.Systems.Souye
         /// <summary>
         /// Читает значение параметра <c>ALL_MODEL_INSTANCE_COMMENTS</c> у элемента.
         /// </summary>
-        private static bool SameComments(string a, string b) => PluginForRevit2022.Core.CommentsKey.Same(a, b);
+        private static bool SameComments(string a, string b) => AerBIM.Manager.Core.CommentsKey.Same(a, b);
 
         private static string GetCommentsValue(Element element)
         {
-            return PluginForRevit2022.Core.CommentsKey.Of(element);
+            return AerBIM.Manager.Core.CommentsKey.Of(element);
         }
     }
 }

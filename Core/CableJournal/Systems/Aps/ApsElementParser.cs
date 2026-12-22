@@ -1,4 +1,4 @@
-﻿using PluginForRevit2022.Core;
+﻿using AerBIM.Manager.Core;
 using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
@@ -46,7 +46,7 @@ namespace ARBM.CableJournalExporter.Services
         /// Floor number of element location.
         /// <para>RU: Номер этажа размещения элемента.</para>
         /// </summary>
-        internal string FloorParameter { get; } = PluginForRevit2022.Core.MarkingSettings.CurrentFloorParameter();
+        internal string FloorParameter { get; } = AerBIM.Manager.Core.MarkingSettings.CurrentFloorParameter();
 
         /// <summary>
         /// Alphanumeric system type code.
@@ -99,7 +99,7 @@ namespace ARBM.CableJournalExporter.Services
                     Capabilities = new ApsControllerCapabilities
                     {
                         MaxObjectLines = DeviceMarkingOperations.MaxApsLine,
-                        MaxDevicesPerLine = PluginForRevit2022.Core.DeviceMarkingOperations.LineCapacity // R3: 250 адресов, как в маркировке
+                        MaxDevicesPerLine = AerBIM.Manager.Core.DeviceMarkingOperations.LineCapacity // R3: 250 адресов, как в маркировке
                     },
                     IsAddress = true
                 };

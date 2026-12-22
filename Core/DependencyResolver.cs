@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.Reflection;
 
-namespace PluginForRevit2022.Core
+namespace AerBIM.Manager.Core
 {
     /// <summary>Разрешает зависимости AerBIM из папки надстройки после отказа CLR.</summary>
     internal static class DependencyResolver

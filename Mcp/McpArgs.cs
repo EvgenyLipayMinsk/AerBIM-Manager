@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 
-namespace PluginForRevit2022.Mcp
+namespace AerBIM.Manager.Mcp
 {
     /// <summary>
     /// Параметры MCP-команды. JavaScriptSerializer отдаёт int/long/decimal/string/bool,

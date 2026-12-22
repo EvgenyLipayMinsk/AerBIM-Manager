@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Autodesk.Revit.DB;
 
-namespace PluginForRevit2022.Core
+namespace AerBIM.Manager.Core
 {
     /// <summary>Параметр проекта: определение, привязанное к категориям (Управление → Параметры проекта).</summary>
     internal sealed class ProjectParameterInfo

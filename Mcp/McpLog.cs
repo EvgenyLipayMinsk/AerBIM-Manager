@@ -1,20 +1,18 @@
 using System;
 using System.IO;
 
-namespace PluginForRevit2022.Mcp
+namespace AerBIM.Manager.Mcp
 {
     /// <summary>
     /// Простой потокобезопасный лог MCP-моста:
-    /// %AppData%\AerBIM\PluginForRevit\mcp.log
+    /// %AppData%\AerBIM\AerBIM Manager\mcp.log
     /// Никогда не показывает диалоги — вызывается в том числе из фоновых потоков.
     /// </summary>
     internal static class McpLog
     {
         private static readonly object _sync = new object();
 
-        public static string LogPath { get; } = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "AerBIM", "PluginForRevit", "mcp.log");
+        public static string LogPath { get; } = Path.Combine(Core.PluginFolders.Settings, "mcp.log");
 
         public static void Info(string message) => Write("INFO", message);
 

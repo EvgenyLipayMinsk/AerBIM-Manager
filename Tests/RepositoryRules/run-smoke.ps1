@@ -76,7 +76,7 @@ function Check-Rounding([string] $Code, [string] $File) {
     }
 }
 $compile = @{}
-$project = 'PluginForRevit2022.csproj'
+$project = 'AerBIM.Manager.csproj'
 $projectText = [IO.File]::ReadAllText((Join-Path $Root $project))
 [xml] $xml = $projectText
 foreach ($item in $xml.SelectNodes("//*[local-name()='Compile'][@Include]")) {

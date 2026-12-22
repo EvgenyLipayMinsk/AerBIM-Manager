@@ -5,7 +5,7 @@ using System.Linq;
 using Autodesk.Revit.ApplicationServices;
 using Autodesk.Revit.DB;
 
-namespace PluginForRevit2022.Core
+namespace AerBIM.Manager.Core
 {
     /// <summary>Общий параметр из файла общих параметров (ФОП).</summary>
     internal sealed class SharedParameterDef
@@ -226,7 +226,7 @@ namespace PluginForRevit2022.Core
                 catch (Exception repositoryRuleException)
                 {
                     // Восстановление настройки не должно маскировать основную ошибку.
-                    PluginForRevit2022.Core.PluginLog.Warn("SharedParameterOperations.handled", repositoryRuleException.Message);
+                    AerBIM.Manager.Core.PluginLog.Warn("SharedParameterOperations.handled", repositoryRuleException.Message);
                 }
             }
         }

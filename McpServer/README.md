@@ -21,7 +21,7 @@ npm install
 Вручную:
 
 ```bash
-claude mcp add aerbim-revit --env AERBIM_MCP_PORT=8965 -- node "D:/Visual Studio/PluginForRevit2022/McpServer/index.js"
+claude mcp add aerbim-revit --env AERBIM_MCP_PORT=8965 -- node "D:/Visual Studio/AerBIM Manager/McpServer/index.js"
 ```
 
 ## Работа
@@ -31,7 +31,7 @@ claude mcp add aerbim-revit --env AERBIM_MCP_PORT=8965 -- node "D:/Visual Studio
 3. В Claude: «покажи параметры проекта», «удали параметр ARBM_…».
 
 Если соединение зависло — кнопка **Сброс MCP** разрывает подключение и заново открывает порт.
-Лог надстройки: `%AppData%\AerBIM\PluginForRevit\mcp.log`.
+Лог надстройки: `%AppData%\AerBIM\AerBIM Manager\mcp.log`.
 
 ## Инструменты
 

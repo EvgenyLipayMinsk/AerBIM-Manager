@@ -6,9 +6,9 @@ using System.Windows.Media;
 using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
-using PluginForRevit2022.Core;
+using AerBIM.Manager.Core;
 
-namespace PluginForRevit2022
+namespace AerBIM.Manager
 {
     /// <summary>
     /// Инструкции «что заполнить, чтобы получился кабельный журнал» — своя для каждой системы.
@@ -17,7 +17,7 @@ namespace PluginForRevit2022
     internal static class JournalInstructions
     {
         private static readonly Dictionary<string, Window> OpenWindows = new Dictionary<string, Window>();
-        private const string Template = @"C:\Program Files\AerBIM\PluginForRevit\Шаблоны\templ_kzh.xlsx";
+        private const string Template = @"C:\Program Files\AerBIM\AerBIM Manager\Шаблоны\templ_kzh.xlsx";
 
         private const string FloorRoute = "Между этажами кабель идёт по нарисованным трассам через «ARBM_Межэтажный переход»: трасса должна подходить к переходу не дальше 300 мм, «Комментарии» трасс и переходов совпадают. Концы трасс стыкуйте точно (зазор до 3 мм). Если путь есть только через пересечения и зазоры до 500 мм или точный путь оказался обходом (в 1,5 раза и на 10 м длиннее), берётся короткий, а длина в Excel подсвечивается жёлтым. Жёлтой она будет и тогда, когда путь вдвое и на 30 м длиннее, чем через ближайший переход. Жёлтые длины проверьте по трассам.";
         private const string ProjectProfile = "Общие правила проекта: «Настройки маркировки» → «Профили…» → «Сохранить правила в модель…». После подтверждения видна редакция профиля. В совместном проекте синхронизируйтесь с файлом хранилища, чтобы коллеги получили настройки.";

@@ -6,7 +6,7 @@ using System.Linq;
 using OfficeOpenXml;
 using OfficeOpenXml.Style;
 
-namespace PluginForRevit2022.Core.Clashes
+namespace AerBIM.Manager.Core.Clashes
 {
     /// <summary>
     /// Выгрузка коллизий в Excel: лист «Коллизии» — все, кроме исправленных (статус, ID, данные отчёта),

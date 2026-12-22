@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace PluginForRevit2022.Core
+namespace AerBIM.Manager.Core
 {
     /// <summary>Носитель SM_ID: элемент проекта или связи. <see cref="IsOwner"/> — на элементе записан его же UniqueId.</summary>
     internal sealed class SmIdCarrier

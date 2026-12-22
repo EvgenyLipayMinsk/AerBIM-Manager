@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// MCP server for the AerBIM Manager Revit add-in (PluginForRevit2022).
+// MCP server for the AerBIM Manager Revit add-in.
 //
 //   AI client (Claude Code / Claude Desktop) --stdio--> this server --WebSocket--> Revit add-in (localhost:8965)
 //

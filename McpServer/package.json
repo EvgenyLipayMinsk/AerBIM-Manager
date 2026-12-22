@@ -1,7 +1,7 @@
 {
   "name": "aerbim-revit-mcp",
   "version": "0.1.0",
-  "description": "MCP server for the AerBIM Manager Revit add-in (PluginForRevit2022)",
+  "description": "MCP server for the AerBIM Manager Revit add-in",
   "type": "module",
   "main": "index.js",
   "private": true,

@@ -7,10 +7,10 @@ using System.Reflection;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using OfficeOpenXml;
-using PluginForRevit2022.Core.Clashes;
+using AerBIM.Manager.Core.Clashes;
 
 // Журнал замены ID требует Revit; в этих тестах ID отсутствуют.
-namespace PluginForRevit2022.Core.Clashes
+namespace AerBIM.Manager.Core.Clashes
 {
     internal static class ElementIdJournal
     {

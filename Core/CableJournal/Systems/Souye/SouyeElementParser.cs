@@ -1,4 +1,4 @@
-using PluginForRevit2022.Core;
+using AerBIM.Manager.Core;
 using ARBM.CableJournalExporter.Systems.Souye.Models;
 using Autodesk.Revit.DB;
 using System;
@@ -119,7 +119,7 @@ namespace ARBM.CableJournalExporter.Systems.Souye
         }
 
         private static int? ReadRackNumber(Element element) =>
-            PluginForRevit2022.Core.SouyeLineIdentity.Number(RevitText.FindParameter(element, ParamRackNumber)?.AsString(), out int rack)
+            AerBIM.Manager.Core.SouyeLineIdentity.Number(RevitText.FindParameter(element, ParamRackNumber)?.AsString(), out int rack)
                 ? (int?)rack : null;
 
         // ─── Вспомогательные методы ───────────────────────────────────────────────

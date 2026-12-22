@@ -1,4 +1,4 @@
-using PluginForRevit2022.Core;
+using AerBIM.Manager.Core;
 using ARBM.CableJournalExporter.Models;
 using ARBM.CableJournalExporter.Revit;
 using ARBM.CableJournalExporter.Services;
@@ -70,7 +70,7 @@ namespace ARBM.CableJournalExporter.Commands
                 // ---------------------------------------------------------
                 LengthMode mode = LengthMode.Route;
 
-                var builder = new SecurityCableRecordBuilder(parser, doc, mode, PluginForRevit2022.Core.MarkingSettings.CableFactor("security"));
+                var builder = new SecurityCableRecordBuilder(parser, doc, mode, AerBIM.Manager.Core.MarkingSettings.CableFactor("security"));
                 List<CableRecord> records = builder.Build(controllers);
 
                 if (records.Count == 0)
@@ -95,7 +95,7 @@ namespace ARBM.CableJournalExporter.Commands
                 // 6. Экспорт в Excel
                 // ---------------------------------------------------------
                 var exporter = new JournalFormExporter(dialog.SelectedForm);
-                PluginForRevit2022.Core.MarkingSettings.ApplyLineReserve(records);
+                AerBIM.Manager.Core.MarkingSettings.ApplyLineReserve(records);
                 exporter.ExportCableRecords(templatePath, savePath, records);
 
                 // ---------------------------------------------------------

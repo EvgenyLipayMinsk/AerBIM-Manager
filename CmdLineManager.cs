@@ -8,10 +8,10 @@ using System.Windows.Media;
 using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
-using PluginForRevit2022.Core;
+using AerBIM.Manager.Core;
 using Grid = System.Windows.Controls.Grid;
 
-namespace PluginForRevit2022
+namespace AerBIM.Manager
 {
     /// <summary>Диспетчер линий: размеченные линии проекта, выделение в модели и удаление маркировки линии.</summary>
     [Transaction(TransactionMode.Manual)]

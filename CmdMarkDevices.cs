@@ -8,13 +8,13 @@ using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Autodesk.Revit.UI.Selection;
-using PluginForRevit2022.Core;
-using PluginForRevit2022.UI;
+using AerBIM.Manager.Core;
+using AerBIM.Manager.UI;
 using ComboBox = System.Windows.Controls.ComboBox;
 using TextBox = System.Windows.Controls.TextBox;
 using Control = System.Windows.Controls.Control;
 
-namespace PluginForRevit2022
+namespace AerBIM.Manager
 {
     /// <summary>Маркировка устройств под кабельный журнал: ручной порядок кликами или автоматический по трассам.</summary>
     [Transaction(TransactionMode.Manual)]
@@ -240,7 +240,7 @@ namespace PluginForRevit2022
                 catch (Autodesk.Revit.Exceptions.OperationCanceledException repositoryRuleException)
                 {
                     // Esc — конец выбора.
-                    PluginForRevit2022.Core.PluginLog.Info("CmdMarkDevices.handled", repositoryRuleException.Message);
+                    AerBIM.Manager.Core.PluginLog.Info("CmdMarkDevices.handled", repositoryRuleException.Message);
                 }
                 finally
                 {
@@ -459,7 +459,7 @@ namespace PluginForRevit2022
             catch (Exception repositoryRuleException)
             {
                 // Повреждённый файл не должен мешать работе: окно откроется со значениями по умолчанию.
-                PluginForRevit2022.Core.PluginLog.Warn("CmdMarkDevices.handled", repositoryRuleException.Message);
+                AerBIM.Manager.Core.PluginLog.Warn("CmdMarkDevices.handled", repositoryRuleException.Message);
             }
         }
 
@@ -481,7 +481,7 @@ namespace PluginForRevit2022
             catch (Exception repositoryRuleException)
             {
                 // Не удалось записать настройки: маркировка всё равно выполняется.
-                PluginForRevit2022.Core.PluginLog.Warn("CmdMarkDevices.handled", repositoryRuleException.Message);
+                AerBIM.Manager.Core.PluginLog.Warn("CmdMarkDevices.handled", repositoryRuleException.Message);
             }
         }
 

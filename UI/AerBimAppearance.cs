@@ -2,7 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 
-namespace PluginForRevit2022.UI
+namespace AerBIM.Manager.UI
 {
     internal static class AerBimAppearance
     {

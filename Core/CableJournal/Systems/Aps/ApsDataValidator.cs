@@ -1,5 +1,5 @@
-﻿using PluginForRevit2022.Core;
-using TaskDialog = PluginForRevit2022.Core.CableJournal.JournalDialog;
+﻿using AerBIM.Manager.Core;
+using TaskDialog = AerBIM.Manager.Core.CableJournal.JournalDialog;
 using ARBM.CableJournalExporter.Models;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;

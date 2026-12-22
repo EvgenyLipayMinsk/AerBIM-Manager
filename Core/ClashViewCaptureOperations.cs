@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.IO;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
-using PluginForRevit2022.Core.Clashes;
-using PluginForRevit2022.Mcp;
-using static PluginForRevit2022.Core.ClashReportFileOperations;
-namespace PluginForRevit2022.Core
+using AerBIM.Manager.Core.Clashes;
+using AerBIM.Manager.Mcp;
+using static AerBIM.Manager.Core.ClashReportFileOperations;
+namespace AerBIM.Manager.Core
 {
     internal static class ClashViewCaptureOperations
     {

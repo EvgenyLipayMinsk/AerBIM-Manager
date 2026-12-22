@@ -10,13 +10,13 @@ using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Microsoft.Win32;
-using PluginForRevit2022.Core;
+using AerBIM.Manager.Core;
 using Binding = System.Windows.Data.Binding;
 using ComboBox = System.Windows.Controls.ComboBox;
 using Grid = System.Windows.Controls.Grid;
 using TextBox = System.Windows.Controls.TextBox;
 
-namespace PluginForRevit2022
+namespace AerBIM.Manager
 {
     /// <summary>Профили настроек маркировки: БЦО по семействам и участие в линии КЖ.</summary>
     [Transaction(TransactionMode.Manual)]

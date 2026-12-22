@@ -29,7 +29,7 @@
 - `ElementId` преобразуй только через `RevitIds.IdOf` / `RevitIds.ToElementId`, без прямых `.IntegerValue`, `.Value`, `new ElementId(int)`.
 - Изменения вида и аннотаций делай внутри `ViewSession.Open(doc, view)`.
 - Параметры пиши через `RevitText.TrySet` и собирай ошибки в результат. «Комментарии» не затирай пустым значением.
-- MCP-инструмент регистрируй в `Mcp/McpCommandExecutor.cs` и описывай в `McpServer/tools.json`. Новый `.cs` добавляй в `PluginForRevit2022.csproj`.
+- MCP-инструмент регистрируй в `Mcp/McpCommandExecutor.cs` и описывай в `McpServer/tools.json`. Новый `.cs` добавляй в `AerBIM.Manager.csproj`.
 
 ## Отчёт
 
@@ -39,7 +39,7 @@
 ## Сборка и проверки
 
 - Конфигурации: `Release R2021` … `Release R2024`, выход: `bin\<Configuration>\`.
-- `MSBuild PluginForRevit2022.csproj "/p:Configuration=Release R2022" /p:Platform=AnyCPU /t:Rebuild /v:m`
+- `MSBuild AerBIM.Manager.csproj "/p:Configuration=Release R2022" /p:Platform=AnyCPU /t:Rebuild /v:m`
 - Smoke-тесты лежат в `Tests\CableJournalForms\run-smoke.ps1`, `Tests\McpDiagnostics\run-smoke.ps1` и `schema-smoke.mjs`.
 - Правила исходников без Revit и сборки: `Tests\RepositoryRules\run-smoke.ps1`.
 - MSI собирается через `Installer\build-installer.ps1`, только по команде.

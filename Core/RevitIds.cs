@@ -1,6 +1,6 @@
 using Autodesk.Revit.DB;
 
-namespace PluginForRevit2022.Core
+namespace AerBIM.Manager.Core
 {
     /// <summary>ElementId в Revit 2024 стал 64-битным: один код для 2022–2024.</summary>
     internal static class RevitIds

@@ -1,4 +1,4 @@
-using PluginForRevit2022.Core;
+using AerBIM.Manager.Core;
 using ARBM.CableJournalExporter.Models;
 using ARBM.CableJournalExporter.Revit;
 using ARBM.CableJournalExporter.Services;
@@ -201,7 +201,7 @@ namespace ARBM.CableJournalExporter.Commands
                 // Используем null-conditional оператор (?.) для безопасного доступа
                 // EN: Extract the value of "Comments" parameter (Revit system parameter)
                 // Use null-conditional operator (?.) for safe access
-                string paramValue = PluginForRevit2022.Core.CommentsKey.Of(picked);
+                string paramValue = AerBIM.Manager.Core.CommentsKey.Of(picked);
 
                 // Проверяем, что значение Comments непусто
                 // EN: Verify that Comments value is not empty
@@ -315,7 +315,7 @@ namespace ARBM.CableJournalExporter.Commands
                 // • doc — Revit document for access to geometry and levels
                 // • mode — cable length calculation mode
                 // • 1.3 — safety factor for cable length (30% more than calculated)
-                var builder = new SecurityCableRecordBuilder(parser, doc, mode, PluginForRevit2022.Core.MarkingSettings.CableFactor("security"));
+                var builder = new SecurityCableRecordBuilder(parser, doc, mode, AerBIM.Manager.Core.MarkingSettings.CableFactor("security"));
                 
                 // Строим список CableRecord из собранных контроллеров
                 // Для каждого контроллера, петли и устройства создаётся CableRecord с:
@@ -375,7 +375,7 @@ namespace ARBM.CableJournalExporter.Commands
                 // 2. Fill data from records into corresponding cells
                 // 3. Apply formatting (if defined in template)
                 // 4. Save result to savePath
-                PluginForRevit2022.Core.MarkingSettings.ApplyLineReserve(records);
+                AerBIM.Manager.Core.MarkingSettings.ApplyLineReserve(records);
                 exporter.ExportCableRecords(templatePath, savePath, records);
 
                 // =================================================================

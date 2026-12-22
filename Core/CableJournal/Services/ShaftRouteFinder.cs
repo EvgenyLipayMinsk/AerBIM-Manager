@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using ARBM.CableJournalExporter.Models;
 using Autodesk.Revit.DB;
-using PluginForRevit2022.Core;
+using AerBIM.Manager.Core;
 
 namespace ARBM.CableJournalExporter.Services
 {

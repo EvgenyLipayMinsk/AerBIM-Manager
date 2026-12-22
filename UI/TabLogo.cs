@@ -7,7 +7,7 @@ using System.Windows.Media;
 using Autodesk.Revit.UI;
 using Autodesk.Revit.UI.Events;
 
-namespace PluginForRevit2022.UI
+namespace AerBIM.Manager.UI
 {
     /// <summary>
     /// Логотип перед названием вкладки «AerBIM Manager» на ленте. API Revit картинку у вкладки не задаёт,
@@ -72,7 +72,7 @@ namespace PluginForRevit2022.UI
         /// <summary>Фирменный знак AerBIM (треугольник из логотипа), встроен в сборку; без ресурса — рисованная «A».</summary>
         private static ImageSource Logo()
         {
-            using (var stream = typeof(TabLogo).Assembly.GetManifestResourceStream("PluginForRevit2022.aerbim-logo.png"))
+            using (var stream = typeof(TabLogo).Assembly.GetManifestResourceStream("AerBIM.Manager.aerbim-logo.png"))
             {
                 if (stream != null)
                 {

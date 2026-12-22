@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
-using PluginForRevit2022.Core;
+using AerBIM.Manager.Core;
 
-namespace PluginForRevit2022.Mcp
+namespace AerBIM.Manager.Mcp
 {
     /// <summary>
     /// Реестр MCP-команд. Логика — в Core/*Operations (те же операции вызывают кнопки на ленте).
@@ -630,7 +630,7 @@ namespace PluginForRevit2022.Mcp
             Document doc = app.ActiveUIDocument?.Document;
             return new Dictionary<string, object>
             {
-                ["addin"] = "AerBIM Manager (PluginForRevit2022)",
+                ["addin"] = "AerBIM Manager",
                 ["revitVersion"] = app.Application.VersionNumber,
                 ["activeDocument"] = doc?.Title,
                 ["isFamilyDocument"] = doc?.IsFamilyDocument,

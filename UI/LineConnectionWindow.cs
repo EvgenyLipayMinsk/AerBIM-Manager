@@ -5,9 +5,9 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
 using Autodesk.Revit.DB;
-using PluginForRevit2022.Core;
+using AerBIM.Manager.Core;
 
-namespace PluginForRevit2022
+namespace AerBIM.Manager
 {
     internal sealed class LineConnectionWindow : Window
     {

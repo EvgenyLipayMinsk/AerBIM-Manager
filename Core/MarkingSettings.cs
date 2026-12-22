@@ -8,7 +8,7 @@ using System.Web.Script.Serialization;
 using ARBM.CableJournalExporter.Models;
 using Autodesk.Revit.DB;
 
-namespace PluginForRevit2022.Core
+namespace AerBIM.Manager.Core
 {
     /// <summary>Настройка одного семейства. Публичный класс: на него напрямую привязана таблица окна.</summary>
     public sealed class FamilySetting : INotifyPropertyChanged
@@ -196,7 +196,7 @@ namespace PluginForRevit2022.Core
             _families = Clean(families).ToDictionary(f => f.Name, StringComparer.CurrentCultureIgnoreCase);
         }
 
-        private static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AerBIM", "PluginForRevit");
+        private static string Folder => PluginFolders.Settings;
         private static string IndexPath => Path.Combine(Folder, "profiles.json");
 
         private static List<FamilySetting> Clean(IEnumerable<FamilySetting> families) =>

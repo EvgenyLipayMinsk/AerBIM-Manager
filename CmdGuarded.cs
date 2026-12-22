@@ -5,9 +5,9 @@ using ARBM.CableJournalExporter.Commands;
 using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
-using PluginForRevit2022.Core;
+using AerBIM.Manager.Core;
 
-namespace PluginForRevit2022
+namespace AerBIM.Manager
 {
     /// <summary>Единый журнал запуска и результата команд ленты.</summary>
     public abstract class RibbonCommand : IExternalCommand

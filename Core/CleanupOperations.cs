@@ -4,7 +4,7 @@ using System.Linq;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Architecture;
 
-namespace PluginForRevit2022.Core
+namespace AerBIM.Manager.Core
 {
     /// <summary>Пакетное переименование, CAD-подложки и удаление неиспользуемого.</summary>
     internal static class CleanupOperations
@@ -160,7 +160,7 @@ namespace PluginForRevit2022.Core
                     catch (Exception repositoryRuleException)
                     {
                         // вид без поддержки фильтров
-                        PluginForRevit2022.Core.PluginLog.Warn("CleanupOperations.handled", repositoryRuleException.Message);
+                        AerBIM.Manager.Core.PluginLog.Warn("CleanupOperations.handled", repositoryRuleException.Message);
                     }
                 }
                 candidates.AddRange(new FilteredElementCollector(doc).OfClass(typeof(FilterElement)).Where(f => !used.Contains(RevitIds.IdOf(f.Id))).Select(f => ("filters", f)));

@@ -1,5 +1,5 @@
-using PluginForRevit2022.Core;
-using TaskDialog = PluginForRevit2022.Core.CableJournal.JournalDialog;
+using AerBIM.Manager.Core;
+using TaskDialog = AerBIM.Manager.Core.CableJournal.JournalDialog;
 using ARBM.CableJournalExporter.Models;
 using ARBM.CableJournalExporter.Systems.Security.Models;
 using ARBM.CableJournalExporter.Systems.Souye.Models;
@@ -15,7 +15,7 @@ namespace ARBM.CableJournalExporter.Services
    
     public partial class RouteLengthCalculator
     {
-        private readonly string _floorParameter = PluginForRevit2022.Core.MarkingSettings.CurrentFloorParameter();
+        private readonly string _floorParameter = AerBIM.Manager.Core.MarkingSettings.CurrentFloorParameter();
         // ============================================================
         // Константы
         // ============================================================
@@ -1756,7 +1756,7 @@ namespace ARBM.CableJournalExporter.Services
 
                     // Сравниваем с фильтром без учёта регистра.
                     // EN: Case-insensitive comparison.
-                    return PluginForRevit2022.Core.CommentsKey.Same(comments, filterParam);
+                    return AerBIM.Manager.Core.CommentsKey.Same(comments, filterParam);
                 });
             }
 
@@ -1813,7 +1813,7 @@ namespace ARBM.CableJournalExporter.Services
 
                     // Добавляем ребро между узлами.
                     // EN: Add edge between nodes.
-                    var edge = graph.AddEdge(n1, n2, ReadInstallation(el), PluginForRevit2022.Core.RevitIds.IdOf(el.Id));
+                    var edge = graph.AddEdge(n1, n2, ReadInstallation(el), AerBIM.Manager.Core.RevitIds.IdOf(el.Id));
                     AddJournalRoute(el, levelId, edge);
                 }
             }
@@ -2090,7 +2090,7 @@ namespace ARBM.CableJournalExporter.Services
                 filteredElements = collector.Where(el =>
                 {
                     string comments = el.get_Parameter(BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS)?.AsString();
-                    return PluginForRevit2022.Core.CommentsKey.Same(comments, filterParam);
+                    return AerBIM.Manager.Core.CommentsKey.Same(comments, filterParam);
                 });
             }
 
@@ -2127,7 +2127,7 @@ namespace ARBM.CableJournalExporter.Services
                     var n1 = graph.AddNode(new XYZ(p1.X, p1.Y, z));
                     var n2 = graph.AddNode(new XYZ(p2.X, p2.Y, z));
 
-                    var edge = graph.AddEdge(n1, n2, ReadInstallation(el), PluginForRevit2022.Core.RevitIds.IdOf(el.Id));
+                    var edge = graph.AddEdge(n1, n2, ReadInstallation(el), AerBIM.Manager.Core.RevitIds.IdOf(el.Id));
                     AddJournalRoute(el, levelId, edge);
                 }
             }
@@ -2412,7 +2412,7 @@ namespace ARBM.CableJournalExporter.Services
                 filteredElements = collector.Where(el =>
                 {
                     string comments = el.get_Parameter(BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS)?.AsString();
-                    return PluginForRevit2022.Core.CommentsKey.Same(comments, filterParam);
+                    return AerBIM.Manager.Core.CommentsKey.Same(comments, filterParam);
                 });
             }
 
@@ -2444,7 +2444,7 @@ namespace ARBM.CableJournalExporter.Services
                     var n1 = graph.AddNode(new XYZ(p1.X, p1.Y, z));
                     var n2 = graph.AddNode(new XYZ(p2.X, p2.Y, z));
 
-                    var edge = graph.AddEdge(n1, n2, ReadInstallation(el), PluginForRevit2022.Core.RevitIds.IdOf(el.Id));
+                    var edge = graph.AddEdge(n1, n2, ReadInstallation(el), AerBIM.Manager.Core.RevitIds.IdOf(el.Id));
                     AddJournalRoute(el, levelId, edge);
                 }
             }
@@ -2531,7 +2531,7 @@ namespace ARBM.CableJournalExporter.Services
                     if (!_graphsByLevel.TryGetValue(level, out var graph))
                         _graphsByLevel[level] = graph = new Graph();
                     var node = AttachDeviceToGraphFixed(graph, device.Id.ToString(), point.Point, doc, level,
-                        preferWallSpeakerCenter ? PluginForRevit2022.Core.CableWalk.WallSpeakerCenter(device) : null,
+                        preferWallSpeakerCenter ? AerBIM.Manager.Core.CableWalk.WallSpeakerCenter(device) : null,
                         singleCableAttachment: true);
                     attached.Add((device, level, node));
                 }

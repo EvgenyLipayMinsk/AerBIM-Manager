@@ -2,10 +2,10 @@ using System;
 using System.IO;
 using System.Linq;
 
-namespace PluginForRevit2022.Core
+namespace AerBIM.Manager.Core
 {
     /// <summary>
-    /// Журнал действий плагина: %AppData%\AerBIM\PluginForRevit\logs\plugin-ГГГГ-ММ-ДД.log.
+    /// Журнал действий плагина: %AppData%\AerBIM\AerBIM Manager\logs\plugin-ГГГГ-ММ-ДД.log.
     /// Пишет запуск Revit, команды с ленты и MCP с длительностью и ошибками. Не показывает окон и не роняет Revit.
     /// </summary>
     internal static class PluginLog
@@ -13,8 +13,7 @@ namespace PluginForRevit2022.Core
         private const int KeepDays = 30;
         private static readonly object Sync = new object();
 
-        public static string Folder { get; } = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AerBIM", "PluginForRevit", "logs");
+        public static string Folder { get; } = Path.Combine(PluginFolders.Settings, "logs");
 
         public static string CurrentFile => Path.Combine(Folder, $"plugin-{DateTime.Now:yyyy-MM-dd}.log");
 

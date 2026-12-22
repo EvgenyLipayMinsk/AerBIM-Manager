@@ -3,7 +3,7 @@
     using System;
     using System.Globalization;
     using System.Linq;
-    using PluginForRevit2022.Core;
+    using AerBIM.Manager.Core;
 
     public enum CableRouteStatus { Confirmed, Fallback, Unconfirmed }
     public enum CableLengthRule { Route, Bridge, Direct, Manual }
@@ -113,7 +113,7 @@
         public CableRouteStatus RouteStatus => RouteFailure != null ? CableRouteStatus.Unconfirmed :
             IsFallbackForLength ? CableRouteStatus.Fallback : CableRouteStatus.Confirmed;
         public string RouteFailureMessage => RouteFailure?.Message;
-        internal PluginForRevit2022.Core.TunnelFailure RouteFailure { get; set; }
+        internal AerBIM.Manager.Core.TunnelFailure RouteFailure { get; set; }
 
         /// <summary>
         /// Mapping between cable properties and Excel columns.

@@ -3,9 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.6.33815.320
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PluginForRevit2022", "PluginForRevit2022.csproj", "{95E98489-DDEB-4FFA-AC8C-B921AEF66EE5}"
-EndProject
-Project("{54435603-DBB4-11D2-8724-00A0C9A8B90C}") = "SetupProject", "SetupProject\SetupProject.vdproj", "{D402B7FB-CF4B-4D3E-8B28-4711CD518DA0}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AerBIM.Manager", "AerBIM.Manager.csproj", "{95E98489-DDEB-4FFA-AC8C-B921AEF66EE5}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -35,14 +33,6 @@ Global
 		{95E98489-DDEB-4FFA-AC8C-B921AEF66EE5}.Release R2023|Any CPU.Build.0 = Release R2023|Any CPU
 		{95E98489-DDEB-4FFA-AC8C-B921AEF66EE5}.Release R2024|Any CPU.ActiveCfg = Release R2024|Any CPU
 		{95E98489-DDEB-4FFA-AC8C-B921AEF66EE5}.Release R2024|Any CPU.Build.0 = Release R2024|Any CPU
-		{D402B7FB-CF4B-4D3E-8B28-4711CD518DA0}.Debug R2021|Any CPU.ActiveCfg = Debug
-		{D402B7FB-CF4B-4D3E-8B28-4711CD518DA0}.Release R2021|Any CPU.ActiveCfg = Release
-		{D402B7FB-CF4B-4D3E-8B28-4711CD518DA0}.Debug R2022|Any CPU.ActiveCfg = Debug
-		{D402B7FB-CF4B-4D3E-8B28-4711CD518DA0}.Debug R2023|Any CPU.ActiveCfg = Debug
-		{D402B7FB-CF4B-4D3E-8B28-4711CD518DA0}.Debug R2024|Any CPU.ActiveCfg = Debug
-		{D402B7FB-CF4B-4D3E-8B28-4711CD518DA0}.Release R2022|Any CPU.ActiveCfg = Release
-		{D402B7FB-CF4B-4D3E-8B28-4711CD518DA0}.Release R2023|Any CPU.ActiveCfg = Release
-		{D402B7FB-CF4B-4D3E-8B28-4711CD518DA0}.Release R2024|Any CPU.ActiveCfg = Release
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

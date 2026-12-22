@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using Autodesk.Revit.DB;
 
-namespace PluginForRevit2022.Core.Piping
+namespace AerBIM.Manager.Core.Piping
 {
     /// <summary>
     /// Ручные правила выбора трубы для оросителя: явный список целей (выделенные трубы, targetIds)

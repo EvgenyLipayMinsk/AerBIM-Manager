@@ -1,7 +1,7 @@
 using System;
 using System.Diagnostics;
 
-namespace PluginForRevit2022.Core
+namespace AerBIM.Manager.Core
 {
     internal sealed class OperationBudget
     {
