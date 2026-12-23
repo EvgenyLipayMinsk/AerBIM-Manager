@@ -386,12 +386,50 @@ class ReflectionSmoke
         Console.WriteLine("PASS: fitting port gap limit depends on the axis direction");
     }
 
+    // Наборы проверки среды: каждое имя есть в таблице параметров плагина, каждый GUID таблицы — в ФОП.
+    static void CheckEnvironmentRequirements(string pluginFolder)
+    {
+        const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
+        var parameterCheck = plugin.GetType("AerBIM.Manager.Core.PluginParameterCheck");
+        var table = ((Array)parameterCheck.GetField("Required", all).GetValue(null)).Cast<object>()
+            .ToDictionary(row => (string)row.GetType().GetField("Item1").GetValue(row), row => new Guid((string)row.GetType().GetField("Item2").GetValue(row)));
+        var fop = File.ReadAllLines(Directory.GetFiles(pluginFolder, "ARBM_*.txt").Single())
+            .Select(line => line.Split('\t')).Where(parts => parts.Length > 1 && parts[0] == "PARAM").Select(parts => new Guid(parts[1])).ToList();
+        foreach (var pair in table) Check(fop.Contains(pair.Value), "FOP has no GUID of " + pair.Key);
+
+        var sets = new List<System.Collections.IEnumerable>();
+        var requestType = plugin.GetType("AerBIM.Manager.Core.MarkDevicesRequest");
+        foreach (string system in new[] { "aps", "security", "souye" })
+        foreach (string order in new[] { "manual", "route" })
+        foreach (bool zones in new[] { false, true })
+        {
+            object request = Activator.CreateInstance(requestType, true);
+            requestType.GetProperty("System", all).SetValue(request, system);
+            requestType.GetProperty("Order", all).SetValue(request, order);
+            requestType.GetProperty("FunctionalZones", all).SetValue(request, zones);
+            sets.Add((System.Collections.IEnumerable)Call("EnvironmentCheck", "Marking", request, "ADSK_Этаж"));
+            sets.Add((System.Collections.IEnumerable)Call("EnvironmentCheck", "Journal", system, "ADSK_Этаж", zones));
+        }
+        foreach (var set in sets)
+        foreach (object requirement in set)
+        {
+            string name = (string)requirement.GetType().GetField("Name").GetValue(requirement);
+            Check(table.ContainsKey(name), "Environment requirement is not in the plugin parameter table: " + name);
+        }
+        bool BuildingOptional(bool zones) => ((System.Collections.IEnumerable)Call("EnvironmentCheck", "Journal", "souye", "ADSK_Этаж", zones))
+            .Cast<object>().Where(r => (string)r.GetType().GetField("Name").GetValue(r) == "ARBM_Корпус")
+            .All(r => (bool)r.GetType().GetField("Optional").GetValue(r));
+        Check(!BuildingOptional(false) && BuildingOptional(true), "SOUE building must be optional only with functional zones.");
+        Console.WriteLine("PASS: environment requirement sets match the parameter table and the shared parameter file");
+    }
+
     static int Main(string[] args)
     {
         try
         {
             folder = args[0]; Directory.CreateDirectory(folder);
             plugin = typeof(CableRecord).Assembly;
+            CheckEnvironmentRequirements(args[1]);
             CheckResizeConnectors();
             CheckBranchTopology();
             CheckPortGapLimit();

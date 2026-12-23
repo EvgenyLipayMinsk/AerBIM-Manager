@@ -1,43 +1,34 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
+﻿using System.Windows.Interop;
 using Autodesk.Revit.Attributes;
-using Autodesk.Revit.Creation;
 using Autodesk.Revit.DB;
-using Autodesk.Revit.DB.Architecture;
 using Autodesk.Revit.UI;
 
 namespace AerBIM.Manager
 {
+    /// <summary>Кнопка «Удалить параметры»: окно со списком параметров проекта.</summary>
     [Transaction(TransactionMode.Manual)]
     [Regeneration(RegenerationOption.Manual)]
     public class CmdRemoveParameters : IExternalCommand
     {
+        private const string Caption = "Удалить параметры";
+
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
         {
-
-            ElementClassFilter parametersFilter = new ElementClassFilter(typeof(ParameterElement));
-
-            Autodesk.Revit.DB.Document doc = commandData.Application.ActiveUIDocument?.Document;
-            if (doc == null)
+            Document doc = commandData.Application.ActiveUIDocument?.Document;
+            string refusal = doc == null ? "Откройте проект."
+                : doc.IsFamilyDocument ? "Открыто семейство. Параметры семейства удаляются в окне «Типоразмеры в семействе»."
+                : doc.IsReadOnly ? "Документ открыт только для чтения, удалить параметры нельзя."
+                : null;
+            if (refusal != null)
             {
-                message = "Откройте проект.";
-                return Result.Failed;
+                TaskDialog.Show(Caption, refusal);
+                return Result.Cancelled;
             }
 
-            FilteredElementCollector collector = new FilteredElementCollector(doc);
-
-            List<Element> parameters = collector.OfClass(typeof(ParameterElement)).WhereElementIsNotElementType().ToList();
-
-            UserRemoveParameters userRemoveParameters = new UserRemoveParameters(parameters, doc);
-            new System.Windows.Interop.WindowInteropHelper(userRemoveParameters).Owner = commandData.Application.MainWindowHandle;
-
-            userRemoveParameters.ShowDialog();
-            
-            return Result.Succeeded;
+            var window = new UserRemoveParameters(doc);
+            new WindowInteropHelper(window).Owner = commandData.Application.MainWindowHandle;
+            window.ShowDialog();
+            return window.RemovedCount > 0 ? Result.Succeeded : Result.Cancelled;
         }
     }
 }

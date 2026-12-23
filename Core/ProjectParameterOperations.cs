@@ -31,6 +31,31 @@ namespace AerBIM.Manager.Core
         };
     }
 
+    /// <summary>Строка окна удаления. Публичный класс: на него привязана таблица.</summary>
+    public sealed class ParameterRow : System.ComponentModel.INotifyPropertyChanged
+    {
+        private bool _selected;
+        internal ElementId Id;
+        internal Guid? SharedGuid;
+        public string Name { get; set; }
+        public string Kind { get; set; }
+        public string Binding { get; set; }
+        public string Categories { get; set; }
+
+        public bool Selected
+        {
+            get => _selected;
+            set
+            {
+                if (_selected == value) return;
+                _selected = value;
+                PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(Selected)));
+            }
+        }
+
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+    }
+
     /// <summary>Операции с параметрами проекта. Без UI: используются кнопками и MCP.</summary>
     internal static class ProjectParameterOperations
     {
@@ -98,38 +123,73 @@ namespace AerBIM.Manager.Core
             return matches[0];
         }
 
+        /// <summary>Все параметры документа, включая общие без привязки и глобальные.</summary>
+        public static List<ParameterRow> Rows(Document doc) =>
+            new FilteredElementCollector(doc).OfClass(typeof(ParameterElement)).Cast<ParameterElement>()
+                .Select(p => RowOf(doc, p))
+                .OrderBy(r => r.Name, StringComparer.CurrentCultureIgnoreCase)
+                .ToList();
+
+        private static ParameterRow RowOf(Document doc, ParameterElement p)
+        {
+            var row = new ParameterRow
+            {
+                Id = p.Id,
+                SharedGuid = (p as SharedParameterElement)?.GuidValue,
+                Name = p.Name,
+                Kind = p is GlobalParameter ? "Глобальный" : p is SharedParameterElement ? "Общий" : "Параметр проекта",
+                Binding = "не привязан",
+                Categories = "—",
+            };
+            try
+            {
+                if (!(p is GlobalParameter) && doc.ParameterBindings.get_Item(p.GetDefinition()) is ElementBinding binding)
+                {
+                    row.Binding = binding is InstanceBinding ? "Экземпляр" : "Тип";
+                    List<string> names = binding.Categories.Cast<Category>().Select(c => c.Name).OrderBy(n => n).ToList();
+                    if (names.Count > 0) row.Categories = string.Join(", ", names);
+                }
+            }
+            catch (Exception ex)
+            {
+                PluginLog.Warn("parameters.row", $"{row.Name}: {ex.Message}");
+            }
+            return row;
+        }
+
         /// <summary>
-        /// Удаляет параметр проекта. dryRun: удаление в транзакции с откатом — показывает,
-        /// что будет удалено вместе с параметром.
+        /// Удаляет параметры одной транзакцией. dryRun: удаление с откатом — показывает,
+        /// что будет удалено вместе с параметрами.
         /// </summary>
-        public static Dictionary<string, object> Remove(Document doc, ProjectParameterInfo target, bool dryRun)
+        /// <returns>Сколько элементов удалено всего и какие из них — зависимые.</returns>
+        public static (int deleted, List<long> dependents) RemoveMany(Document doc, IList<ElementId> ids, bool dryRun,
+            string transactionName = "AerBIM: удалить параметры")
         {
             if (doc.IsReadOnly)
             {
                 throw new InvalidOperationException("Документ открыт только для чтения.");
             }
 
+            var own = new HashSet<long>(ids.Select(RevitIds.IdOf));
             ICollection<ElementId> deleted;
-            using (var transaction = new Transaction(doc, $"AerBIM: удалить параметр «{target.Name}»"))
+            using (ModelTransaction transaction = ModelTransaction.Start(doc, transactionName))
             {
-                transaction.Start();
-                deleted = doc.Delete(RevitIds.ToElementId(target.Id));
-                if (dryRun)
-                {
-                    transaction.RollBack();
-                }
-                else if (transaction.Commit() != TransactionStatus.Committed)
-                {
-                    throw new InvalidOperationException("Revit не применил удаление.");
-                }
+                deleted = doc.Delete(ids);
+                if (!dryRun) transaction.Commit(); // без Commit транзакция откатывается
             }
+            return (deleted.Count, deleted.Select(RevitIds.IdOf).Where(x => !own.Contains(x)).ToList());
+        }
 
-            List<long> dependents = deleted.Select(RevitIds.IdOf).Where(x => x != target.Id).ToList();
+        /// <summary>Удаление одного параметра с ответом для MCP.</summary>
+        public static Dictionary<string, object> Remove(Document doc, ProjectParameterInfo target, bool dryRun)
+        {
+            var (deleted, dependents) = RemoveMany(doc, new[] { RevitIds.ToElementId(target.Id) }, dryRun,
+                $"AerBIM: удалить параметр «{target.Name}»");
             return new Dictionary<string, object>
             {
                 ["dryRun"] = dryRun,
                 ["parameter"] = target.ToDictionary(),
-                ["deletedElementCount"] = deleted.Count,
+                ["deletedElementCount"] = deleted,
                 ["dependentElementIds"] = dependents.Take(50).ToList(),
                 ["message"] = dryRun
                     ? $"Предпросмотр: будет удалён параметр «{target.Name}» и зависимых элементов: {dependents.Count}. " +

@@ -30,7 +30,7 @@ namespace AerBIM.Manager
                 var window = new AddSharedParametersWindow(doc, uiApp.Application);
                 new WindowInteropHelper(window) { Owner = uiApp.MainWindowHandle };
                 window.ShowDialog();
-                return Result.Succeeded;
+                return window.Changed ? Result.Succeeded : Result.Cancelled;
             }
             catch (Exception ex)
             {

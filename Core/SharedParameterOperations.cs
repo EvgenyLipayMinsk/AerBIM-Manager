@@ -120,35 +120,29 @@ namespace AerBIM.Manager.Core
             ["summary"] = Summary,
         };
 
+        /// <summary>Итог простыми словами по группам — для окна.</summary>
         public string ToText()
         {
             var lines = new List<string>
             {
-                Summary,
-                $"Документ: {Document} ({(DocumentKind == "family" ? "семейство" : "проект")})",
-                $"ФОП: {SharedParameterFile}",
-                $"Тип привязки: {(Binding == "instance" ? "экземпляр" : "тип")}, группа: {Group}",
+                DryRun ? "Предпросмотр: в модель ничего не записано."
+                    : ChangeCount > 0 ? "Готово. Отменить можно в Revit через Ctrl+Z." : "Ничего не изменено.",
             };
-            if (Categories.Count > 0)
+            void Group(string title, params string[] statuses)
             {
-                lines.Add("Категории: " + string.Join(", ", Categories));
+                List<AddSharedParameterItemResult> items = Items.Where(i => statuses.Contains(i.Status)).ToList();
+                if (items.Count == 0) return;
+                lines.Add("");
+                lines.Add($"{title}: {items.Count}");
+                lines.AddRange(items.Select(i => "• " + i.Parameter +
+                    (i.Status == "added" ? "" : i.Status == "categories_added" ? ": " + string.Join(", ", i.CategoriesAdded) : " — " + i.Message)));
             }
-            lines.Add("");
-            lines.AddRange(Items.Select(i => $"{StatusLabel(i.Status)}  {i.Parameter} — {i.Message}"));
+            Group(DryRun ? "Будет добавлено" : "Добавлено", "added");
+            Group(DryRun ? "Будут добавлены категории" : "Добавлены категории", "categories_added");
+            Group(DryRun ? "Будет переключено тип/экземпляр" : "Переключено тип/экземпляр", "kind_changed");
+            Group("Уже было", "already_bound", "already_exists");
+            Group(DryRun ? "Не будет добавлено" : "Не добавлено", "kind_mismatch", "name_conflict", "failed");
             return string.Join(Environment.NewLine, lines);
-        }
-
-        private static string StatusLabel(string status)
-        {
-            switch (status)
-            {
-                case "added": return "[добавлен]";
-                case "categories_added": return "[+категории]";
-                case "kind_changed": return "[тип/экз. изменён]";
-                case "already_bound":
-                case "already_exists": return "[уже есть]";
-                default: return "[пропущен]";
-            }
         }
     }
 
@@ -188,13 +182,20 @@ namespace AerBIM.Manager.Core
                 }
 
                 Path = target;
-                if (!string.Equals(target, _previous, StringComparison.OrdinalIgnoreCase))
+                try
                 {
-                    app.SharedParametersFilename = target;
+                    if (!string.Equals(target, _previous, StringComparison.OrdinalIgnoreCase))
+                    {
+                        app.SharedParametersFilename = target;
+                    }
+                    File = app.OpenSharedParameterFile()
+                        ?? throw new InvalidOperationException($"Revit не смог прочитать файл общих параметров: {target}");
                 }
-
-                File = app.OpenSharedParameterFile()
-                    ?? throw new InvalidOperationException($"Revit не смог прочитать файл общих параметров: {target}");
+                catch
+                {
+                    Dispose(); // прежний путь ФОП возвращается и при ошибке
+                    throw;
+                }
             }
 
             public string Path { get; }
@@ -377,7 +378,7 @@ namespace AerBIM.Manager.Core
 
                 using (var transaction = new Transaction(doc, "AerBIM: добавить параметры из ФОП"))
                 {
-                    transaction.Start();
+                    RevitTransactions.Start(transaction);
                     foreach (ExternalDefinition definition in definitions)
                     {
                         AddSharedParameterItemResult item;
@@ -398,9 +399,9 @@ namespace AerBIM.Manager.Core
                     {
                         transaction.RollBack();
                     }
-                    else if (transaction.Commit() != TransactionStatus.Committed)
+                    else
                     {
-                        throw new InvalidOperationException("Revit не применил изменения.");
+                        RevitTransactions.CommitOrThrow(transaction);
                     }
                 }
                 return result;

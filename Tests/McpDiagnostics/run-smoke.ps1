@@ -19,7 +19,7 @@ if ($LASTEXITCODE -ne 0) { throw 'MCP diagnostics test compilation failed' }
 Set-Content -LiteralPath (Join-Path $testOutput 'smoke.exe.config') -Encoding UTF8 -Value '<configuration><runtime><developmentMode developerInstallation="true" /></runtime></configuration>'
 $processInfo = [Diagnostics.ProcessStartInfo]::new()
 $processInfo.FileName = Join-Path $testOutput 'smoke.exe'
-$processInfo.Arguments = '"' + (Join-Path $testOutput 'output') + '"'
+$processInfo.Arguments = '"' + (Join-Path $testOutput 'output') + '" "' + (Resolve-Path -LiteralPath $PluginDirectory).ProviderPath + '"'
 $processInfo.UseShellExecute = $false
 $processInfo.EnvironmentVariables['PATH'] = $RevitDirectory + [IO.Path]::PathSeparator + $env:PATH
 $processInfo.EnvironmentVariables['DEVPATH'] = $RevitDirectory

@@ -6,7 +6,7 @@
 
 ```
 App.cs                 запуск плагина, лента, запуск журнала ID и MCP
-CmdGuarded.cs          обёртки Guard* для команд: профиль маркировки, проверка параметров проекта
+CmdGuarded.cs          обёртки Guard* для команд: профиль маркировки, проверка среды перед маркировкой и КЖ
 Cmd*.cs                команды ленты; часть окон и логики лежит прямо в них
 Core/                  логика: *Operations.cs по темам (виды, листы, элементы, помещения, MCP)
   CableJournal/        кабельный журнал (namespace ARBM.CableJournalExporter)
@@ -44,6 +44,8 @@ Archive/               старый код
 | `CableJournalOperations.cs`, `JournalReviewOperations.cs` | КЖ для MCP: выгрузка, объяснение длины, сверка с моделью |
 | `CableDiagnosticsOperations.cs`, `JournalLevelCheck.cs`, `ProjectCheckOperations.cs` | диагностика трасс, линий, уровней и проекта |
 | `PluginParameterCheck.cs`, `SharedParameterOperations.cs` | параметры плагина и ФОП |
+| `EnvironmentCheck.cs` | наборы требований маркировки и КЖ, их проверка (привязка в проекте или параметр внутри семейств) |
+| `ProjectParameterOperations.cs` | список и удаление параметров проекта: окно удаления и MCP |
 | `RevitCompat.cs`, `RevitIds.cs`, `RevitText.cs`, `ViewSession.cs` | совместимость версий, ElementId, запись параметров, работа с видом |
 | `PluginLog.cs` | общий лог плагина |
 | `PluginFolders.cs` | папка настроек `%AppData%\AerBIM\AerBIM Manager` и перенос из папки с прежним названием |
@@ -65,7 +67,7 @@ Archive/               старый код
 | Маркировка | `GuardMarkDevices`, `GuardLineManager`, добавить и удалить устройство, настройки | `CmdMarkDevices.cs`, `CmdLineManager.cs`, `CmdDeviceLine.cs`, `CmdMarkingSettings.cs` |
 | Размещение | `GuardPlaceDetectors` | `CmdPlaceDetectors.cs` |
 | Конвертация для СМ | `GuardSmIdAssign`, `GuardSmIdCheck` | `CmdSmId.cs`, `UI/SmIdWindows.cs`, `Core/SmId/` |
-| Коллизии | `CmdClashNavigator` | `CmdClashes.cs`, `UI/ClashNavigatorWindow.cs` |
+| Коллизии | `CmdClashNavigator`, `CmdModelClashCheck` | `CmdClashes.cs`, `UI/ClashNavigatorWindow.cs`, `UI/ModelClashSetupWindow.cs` |
 | Поддержка | инструкции, сохранить лог | `CmdInstructions.cs`, `CmdSaveLog.cs` |
 | MCP | `CmdMcpToggle`, `CmdMcpReset` | `CmdMcp.cs` |
 
@@ -74,7 +76,11 @@ Archive/               старый код
 - SM_ID (спецификация `docs/sm-id-spec.md`): кнопки и MCP `assign_sm_ids`, `check_sm_ids` → `Core/SmId/SmIdOperations` (отбор, план, запись, проверка, CSV) → `SmIdStore` (параметр `ARBM_SM_ID` из `Resourses/AerBIM_SM_Parameters.txt`, настройки и счётчики в DataStorage, UniqueId владельца на элементе) и `SmIdRules` (формат, ключи по категориям, номера, повторы; без Revit API).
 - Параметры с «разными значениями в группах» при расширении привязки проходят через `SharedParameterOperations.ReinsertKeepValues`: значения сохраняются, настройка возвращается, при расхождении откат.
 
-Все `Guard*`: `GuardedCommand<T>` → `MarkingSettings.ModelScope` (и проверка параметров) → команда `T`.
+Все `Guard*`: `GuardedCommand<T>` → `MarkingSettings.ModelScope` → шаг `BeforeCommand` → команда `T`. Команды КЖ наследуют `GuardedJournalCommand<T>`: шаг проверяет среду.
+
+Проверка среды: `ProjectGuard` (`CmdGuarded.cs`) → `EnvironmentCheck` → окно `UI/EnvironmentCheckWindow` → `PluginParameterCheck.Fix` (один шаг отмены). Вызывается перед новой маркировкой, продолжением выделенной линии, добавлением устройства в линию и всеми командами КЖ. MCP `check_project_parameters` использует `PluginParameterCheck` без учёта семейств.
+
+Окна параметров: `UI/AddSharedParametersWindow` → `SharedParameterOperations`; `UserRemoveParameters` → `ProjectParameterOperations`; общие части — `UI/ParameterUi`.
 `RibbonCommand` пишет начало и один из исходов команды ленты: успех, отмена, отказ, незафиксированная транзакция или сбой.
 
 - КЖ АПС: `ExportApsCableJournalCommand` → `CommentsFilter` → `ApsElementParser` / `ApsDataCollector` → `RouteLengthCalculator` → `ApsCableRecordBuilder` → `JournalFormExporter` → `ExcelExporter`.
@@ -84,6 +90,7 @@ Archive/               старый код
 - Диспетчер линий: `CmdLineManager` → `DeviceLineOperations`; порядок подключения: `UI/LineConnectionWindow` → `SaveConnectionOrder`; там же `ExportApsConnectionJournalCommand`.
 - Извещатели: `CmdPlaceDetectors` → `DetectorPlacementOperations`.
 - Коллизии: `ClashNavigatorWindow` → `Core/Clashes` (`NavisReport`, `ClashRevit`, `ClashStatusStore`, `ClashExcel`).
+- Коллизии в модели (второй режим того же окна): `ModelClashSetupWindow` → `ModelClashCheck` (порции по 250 мс через `RevitActionQueue`; сбор элементов, `SpatialGrid`, булевы пересечения тел; группы категорий в `ModelClashCategories`) → `ModelClashStore` (без Revit API: настройки и результат в `%APPDATA%\AerBIM\clashes\model`, этот файл — `Source` для `ClashStatusStore`). Показ — ветка `FromModel` в `ClashRevit`.
 
 `Core/Piping/PipeRuns.cs` строит соосные участки труб, `Core/Piping/PipeTagOperations.cs` планирует и ставит марки через `tag_pipes`. Профиль выбирается для каждой трубы с учётом `profile` и `systemMap`. ПТ получает марки DN вдоль трубы на участках одного диаметра и выноски на тесных участках и магистралях. ВПВ получает марки с выносками на группы параллельных труб, в Revit 2021 каждая труба получает свою марку. Предпросмотр оценивает габариты без транзакции. При записи плагин измеряет пробные марки в откатываемой транзакции.
 

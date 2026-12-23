@@ -18,6 +18,10 @@ namespace AerBIM.Manager.Core
         public List<BuiltInCategory> RequiredCategories = new List<BuiltInCategory>();
         public List<string> MissingCategoryNames = new List<string>();
         public List<string> ConflictingGuids = new List<string>();
+        /// <summary>Категории без привязки (для окна проверки перед командами).</summary>
+        public List<BuiltInCategory> MissingCategories = new List<BuiltInCategory>();
+        /// <summary>Как привязывать при исправлении: у мощности бывает привязка к типу.</summary>
+        public bool IsInstance = true;
 
         public bool CanFix => Kind == "missing" || Kind == "categories";
 
@@ -102,40 +106,63 @@ namespace AerBIM.Manager.Core
                 if (!includeDefaultFloor && name == MarkingSettings.DefaultFloorParameter) continue;
                 BuiltInCategory[] required = categories;
                 if (scope != null && !scope.TryGetValue(name, out required)) continue;
-                Guid expectedGuid = SharedGuidsByName[name];
-                ProjectParameterInfo existing = parameters.FirstOrDefault(parameter => parameter.Guid == expectedGuid);
-                var issue = new ParameterIssue { Name = existing?.Name ?? name, Guid = guid, RequiredCategories = required.ToList() };
-                if (existing == null)
-                {
-                    var conflicts = parameters.Where(parameter => TryGetSharedGuid(parameter.Name, out Guid namedGuid) && namedGuid == expectedGuid).ToList();
-                    issue.Kind = conflicts.Count > 0 ? "other_guid" : "missing";
-                    issue.ConflictingGuids = conflicts.Select(parameter => parameter.Guid?.ToString() ?? "без GUID").Distinct().ToList();
-                    issues.Add(issue);
-                    continue;
-                }
-
-                ElementBinding binding = existing.Binding;
-                if (!existing.IsInstance)
-                {
-                    issue.Kind = "type_binding";
-                    issues.Add(issue);
-                    continue;
-                }
-                issue.MissingCategoryNames = required
-                    .Select(c => Category.GetCategory(doc, c))
-                    .Where(c => c != null && !binding.Categories.Contains(c))
-                    .Select(c => c.Name).ToList();
-                if (issue.MissingCategoryNames.Count > 0)
-                {
-                    issue.Kind = "categories";
-                    issues.Add(issue);
-                }
+                ParameterIssue issue = Evaluate(doc, parameters, name, new Guid(guid), required, false);
+                if (issue != null) issues.Add(issue);
             }
             return issues;
         }
 
-        /// <summary>Загружает недостающие параметры из ФОП плагина и добавляет недостающие категории.</summary>
-        public static List<string> Fix(Document doc, Application app, IEnumerable<ParameterIssue> issues, bool dryRun)
+        /// <summary>Замечание по привязке одного параметра или null.</summary>
+        /// <param name="typeAllowed">Привязка к типу допустима.</param>
+        internal static ParameterIssue Evaluate(Document doc, List<ProjectParameterInfo> parameters, string name,
+            Guid expectedGuid, BuiltInCategory[] required, bool typeAllowed)
+        {
+            ProjectParameterInfo existing = parameters.FirstOrDefault(parameter => parameter.Guid == expectedGuid);
+            var issue = new ParameterIssue
+            {
+                Name = existing?.Name ?? name,
+                Guid = expectedGuid.ToString(),
+                RequiredCategories = required.ToList(),
+            };
+            if (existing == null)
+            {
+                var conflicts = parameters.Where(parameter => TryGetSharedGuid(parameter.Name, out Guid namedGuid) && namedGuid == expectedGuid).ToList();
+                issue.Kind = conflicts.Count > 0 ? "other_guid" : "missing";
+                issue.ConflictingGuids = conflicts.Select(parameter => parameter.Guid?.ToString() ?? "без GUID").Distinct().ToList();
+                issue.MissingCategories = required.Where(c => Category.GetCategory(doc, c) != null).ToList();
+                return issue;
+            }
+
+            if (!existing.IsInstance && !typeAllowed)
+            {
+                issue.Kind = "type_binding";
+                return issue;
+            }
+            issue.IsInstance = existing.IsInstance;
+            foreach (BuiltInCategory builtIn in required)
+            {
+                Category category = Category.GetCategory(doc, builtIn);
+                if (category == null || existing.Binding.Categories.Contains(category)) continue;
+                issue.MissingCategories.Add(builtIn);
+                issue.MissingCategoryNames.Add(category.Name);
+            }
+            if (issue.MissingCategoryNames.Count == 0) return null;
+            issue.Kind = "categories";
+            return issue;
+        }
+
+        /// <summary>Параметр из таблицы плагина и его категории.</summary>
+        internal static bool TryGetRequired(Guid guid, out BuiltInCategory[] categories)
+        {
+            categories = Required.FirstOrDefault(p => new Guid(p.guid) == guid).categories;
+            return categories != null;
+        }
+
+        /// <summary>Загружает недостающие параметры из ФОП плагина и добавляет недостающие категории.
+        /// Всё добавление — один шаг отмены.</summary>
+        /// <param name="failures">Сюда попадают параметры, которые добавить не удалось.</param>
+        public static List<string> Fix(Document doc, Application app, IEnumerable<ParameterIssue> issues, bool dryRun,
+            ICollection<string> failures = null)
         {
             string file = SharedParameterFilePath;
             if (!File.Exists(file))
@@ -143,17 +170,35 @@ namespace AerBIM.Manager.Core
                 throw new FileNotFoundException("Рядом с надстройкой нет файла ФОП: " + file);
             }
             var log = new List<string>();
-            foreach (ParameterIssue issue in issues.Where(i => i.CanFix))
+            using (TransactionGroup group = dryRun ? null : new TransactionGroup(doc, "AerBIM: добавить параметры из ФОП"))
             {
-                AddSharedParametersResult result = SharedParameterOperations.Add(doc, app, new AddSharedParametersRequest
+                if (group != null) RevitTransactions.Start(group);
+                bool changed = false;
+                foreach (ParameterIssue issue in issues.Where(i => i.CanFix))
                 {
-                    FilePath = file,
-                    Parameters = new List<string> { issue.Guid },
-                    Categories = issue.RequiredCategories.Where(c => Category.GetCategory(doc, c) != null).Select(c => c.ToString()).ToList(),
-                    IsInstance = true,
-                    DryRun = dryRun,
-                });
-                log.AddRange(result.Items.Select(i => $"{issue.Name}: {i.Status}" + (string.IsNullOrEmpty(i.Message) ? "" : " — " + i.Message)));
+                    AddSharedParametersResult result = SharedParameterOperations.Add(doc, app, new AddSharedParametersRequest
+                    {
+                        FilePath = file,
+                        Parameters = new List<string> { issue.Guid },
+                        Categories = issue.RequiredCategories.Where(c => Category.GetCategory(doc, c) != null).Select(c => c.ToString()).ToList(),
+                        IsInstance = issue.IsInstance,
+                        DryRun = dryRun,
+                    });
+                    foreach (AddSharedParameterItemResult item in result.Items)
+                    {
+                        string line = $"{issue.Name}: {item.Status}" + (string.IsNullOrEmpty(item.Message) ? "" : " — " + item.Message);
+                        log.Add(line);
+                        changed |= item.IsChange;
+                        if (item.IsChange || item.Status == "already_bound") continue;
+                        PluginLog.Warn("parameters.fix", line);
+                        failures?.Add($"{issue.Name}: {item.Message}");
+                    }
+                }
+                if (group != null)
+                {
+                    if (changed) RevitTransactions.AssimilateOrThrow(group);
+                    else group.RollBack();
+                }
             }
             return log;
         }

@@ -42,6 +42,7 @@ namespace AerBIM.Manager.Core.Clashes
         public long? Id;            // Revit ElementId («Объект Id»)
         public long? ItemId;        // «Идентификатор элемента» Navisworks («ID объекта: N»)
         public string File = "";    // файл-источник (.rvt)
+        public string LinkUniqueId = ""; // проверка модели: экземпляр связи, пусто — текущая модель
         public string Category = "", Family = "", Type = "", Name = "", ItemName = "", System = "", Workset = "", Layer = "";
 
         public bool IsEmpty => Id == null && ItemId == null && string.IsNullOrEmpty(Category) && string.IsNullOrEmpty(Name) && string.IsNullOrEmpty(File);
@@ -73,6 +74,8 @@ namespace AerBIM.Manager.Core.Clashes
         public string Description = "";
         public double[] Point;          // точка конфликта, в единицах отчёта
         public double UnitToFeet = 1;   // множитель единиц отчёта → футы
+        public bool FromModel;          // найдена проверкой модели: точка и габарит во внутренних футах
+        public double[] BoxMin, BoxMax;
         public ClashSide Item1 = new ClashSide(), Item2 = new ClashSide();
 
         // Точка обзора (XML точек обзора Navisworks): камера и границы секущих плоскостей

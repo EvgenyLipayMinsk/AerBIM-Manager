@@ -410,17 +410,21 @@ namespace AerBIM.Manager.Core.Clashes
                         if (intersection == null || intersection.Volume <= 1e-9) continue;
                         foreach (Solid part in SolidUtils.SplitVolumes(intersection))
                         {
-                            BoundingBoxXYZ box = part.GetBoundingBox();
-                            XYZ extent = box.Max - box.Min;
-                            double thickness = ToMm(Math.Min(extent.X, Math.Min(extent.Y, extent.Z)));
-                            maximum = Math.Max(maximum, thickness);
+                            maximum = Math.Max(maximum, PartDepthMm(part.GetBoundingBox()));
                         }
                     }
                 }
             return maximum;
         }
 
-        private static bool IsGeometryError(Exception exception) =>
+        /// <summary>Глубина одной несвязной части пересечения: наименьший размер её габарита.</summary>
+        internal static double PartDepthMm(BoundingBoxXYZ box)
+        {
+            XYZ extent = box.Max - box.Min;
+            return ToMm(Math.Min(extent.X, Math.Min(extent.Y, extent.Z)));
+        }
+
+        internal static bool IsGeometryError(Exception exception) =>
             exception is Autodesk.Revit.Exceptions.ArgumentException ||
             exception is Autodesk.Revit.Exceptions.InvalidOperationException ||
             exception is ArgumentException || exception is InvalidOperationException;

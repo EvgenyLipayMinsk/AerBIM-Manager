@@ -35,6 +35,7 @@ namespace AerBIM.Manager.UI
             ["lines"] = ("M9 6 H20 M9 12 H20 M9 18 H20", "M4 6 A1.2 1.2 0 1 0 6.4 6 A1.2 1.2 0 1 0 4 6 M4 12 A1.2 1.2 0 1 0 6.4 12 A1.2 1.2 0 1 0 4 12 M4 18 A1.2 1.2 0 1 0 6.4 18 A1.2 1.2 0 1 0 4 18"),
             ["worksetComments"] = ("M3 4 H11 V10 H3 Z M13 4 H21 V10 H13 Z M3 14 H11 V20 H3 Z", "M14 15 H21 V20 H16 L14 22 Z"),
             ["clash"] = ("M3 9 H14 V20 H3 Z M10 4 H21 V15 H10 Z", "M10 9 H14 V15 H10 Z"),
+            ["modelClash"] = ("M3 8 L9 5 L15 8 V15 L9 18 L3 15 Z M3 8 L9 11 L15 8 M9 11 V18", "M13 4 H21 V13 H16 Z M18.5 16 V16.5 M18.5 19 V21"),
             ["smId"] = ("M3 6 H21 V18 H3 Z M7 10 A2 2 0 1 0 7.01 10 Z M5 16 C5.5 13.5 8.5 13.5 9 16", "M12 10 H18 M12 14 H18"),
             ["smCheck"] = ("M3 6 H21 V18 H3 Z M6 10 H11 M6 14 H9", "M12 13 L14.5 15.5 L19 10"),
             ["pipeConnect"] = ("M2 9 H9 V15 H2 Z M15 9 H22 V15 H15 Z", "M9 12 H15 M12 9 V15"),

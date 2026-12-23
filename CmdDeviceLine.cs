@@ -236,6 +236,14 @@ namespace AerBIM.Manager
             {
                 LineInfo line = LineChoice.Ask(commandData.Application, Caption, true, out bool atStart, out bool atEnd);
                 if (line == null) return Result.Cancelled;
+                string system = line.Key.StartsWith("aps|") ? "aps" : line.System == "СОУЭ" ? "souye" : "security";
+                var environment = new MarkDevicesRequest
+                {
+                    Order = "manual",
+                    System = system,
+                    FunctionalZones = line.Key.StartsWith("souye|@", StringComparison.Ordinal),
+                };
+                if (!ProjectGuard.AllowMarking(commandData.Application, environment, "line-add")) return Result.Cancelled;
                 HashSet<long> members = DeviceLineOperations.MemberIds(doc, line.Key);
 
                 SessionWindows.Inform(atStart || atEnd ? "line-add-hint-edge" : "line-add-hint", Caption,
@@ -248,7 +256,6 @@ namespace AerBIM.Manager
                     : RevitIds.IdOf(uiDoc.Selection.PickObject(ObjectType.Element, new LineDeviceFilter(members), "Устройство линии, после которого вставить").ElementId);
                 // Несколько устройств: клики по порядку, каждое кликнутое синее, Esc — конец
                 string lineComment = line.Comment ?? "";
-                string system = line.Key.StartsWith("aps|") ? "aps" : line.System == "СОУЭ" ? "souye" : "security";
                 MarkingSettings settings = MarkingSettings.Load();
                 // Кликнуть можно только то, что линия примет: с её «Комментарии» и с галочкой системы в настройках
                 Func<Element, bool> fits = e => (lineComment.Length == 0 || DeviceMarkingOperations.HasComment(e, lineComment))

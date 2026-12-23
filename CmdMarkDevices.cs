@@ -51,8 +51,7 @@ namespace AerBIM.Manager
             UIApplication app = commandData.Application;
             using (MarkingSettings.ModelScope(app.ActiveUIDocument.Document))
             {
-                if (TryOpenExistingLine(app)) return Result.Succeeded;
-                return ConfigureAndMark(app);
+                return TryOpenExistingLine(app) ?? ConfigureAndMark(app);
             }
         }
 
@@ -68,12 +67,6 @@ namespace AerBIM.Manager
             }
             MarkDevicesRequest request = window.Request;
             if (!ProjectGuard.AllowMarking(app, request)) return Result.Cancelled;
-
-            if (!MarkingSettings.Load().AnyInLine(request.System))
-            {
-                TaskDialog.Show("Маркировка", "В настройках маркировки нет семейств с галочкой этой системы. Отметьте их кнопкой «Настройки маркировки».");
-                return Result.Cancelled;
-            }
 
             // У ручной маркировки БЦО проверяется при применении для фактически выбранных устройств.
             if (request.Order != "manual")
@@ -269,19 +262,20 @@ namespace AerBIM.Manager
             return settings;
         }
 
-        private static bool TryOpenExistingLine(UIApplication app)
+        /// <returns>null — выделенной линии нет, нужна новая маркировка.</returns>
+        private static Result? TryOpenExistingLine(UIApplication app)
         {
             UIDocument ui = app.ActiveUIDocument;
             Document doc = ui.Document;
             ICollection<ElementId> selectedIds = ui.Selection.GetElementIds();
-            if (selectedIds.Count == 0) return false;
+            if (selectedIds.Count == 0) return null;
             var deviceCategories = new CategoryFilter(null, DeviceCategories.LineDevices.ToArray());
             var selected = selectedIds.Select(id => doc.GetElement(id)).OfType<FamilyInstance>()
                 .Where(device => device.SuperComponent == null && deviceCategories.AllowElement(device)).ToList();
             string[] keys = selected.Where(device => ReadNumber(device).HasValue)
                 .Select(device => DeviceLineOperations.KeyOf(device)).Where(candidate => candidate != null)
                 .Distinct(StringComparer.Ordinal).Take(2).ToArray();
-            if (keys.Length != 1) return false;
+            if (keys.Length != 1) return null;
 
             string key = keys[0];
             string[] parts = key.Split('|');
@@ -309,31 +303,32 @@ namespace AerBIM.Manager
                     // Старая запись СОУЭ с одним числом не определяет прибор стойки.
                     if (address.Length != 2 || !string.IsNullOrEmpty(parts[1]) ||
                         !SouyeLineIdentity.Number(address[0], out _) || !SouyeLineIdentity.Number(address[1], out _))
-                        return false;
+                        return null;
                     title = "СОТС";
                     request.System = "security";
                     request.Controller = address[0];
                     request.Line = address[1];
                     break;
                 default:
-                    return false;
+                    return null;
             }
 
             ISelectionFilter filter = DeviceFilter(request.System);
             List<FamilyInstance> seed = selected.Where(filter.AllowElement)
                 .Where(device => DeviceLineOperations.KeyOf(device) == key || DeviceLineOperations.KeyOf(device, true) == null)
                 .ToList();
-            if (!seed.Any(device => DeviceLineOperations.KeyOf(device) == key && ReadNumber(device).HasValue)) return false;
+            if (!seed.Any(device => DeviceLineOperations.KeyOf(device) == key && ReadNumber(device).HasValue)) return null;
 
             var members = DeviceLineOperations.DevicesOf(doc, key);
             long last = request.System == "aps"
                 ? members.Select(member => ApsAddressBlock.Read(member).End).DefaultIfEmpty(0).Max()
                 : members.Select(member => ReadNumber(member) ?? 0).DefaultIfEmpty(0).Max();
-            if (last <= 0 || last == int.MaxValue) return false;
+            if (last <= 0 || last == int.MaxValue) return null;
             request.StartNumber = (int)last + 1;
             request.Comments = DeviceMarkingOperations.CommentOf(seed.First(device => DeviceLineOperations.KeyOf(device) == key));
+            if (!ProjectGuard.AllowMarking(app, request, "continue-line")) return Result.Cancelled;
             ManualMarkingWindow.Open(app, request, filter, title, key, seed);
-            return true;
+            return Result.Succeeded;
         }
 
         internal static int? ReadNumber(Element device)

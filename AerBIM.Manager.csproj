@@ -152,6 +152,7 @@
     <Compile Include="Core\RoomTagOperations.cs" />
     <Compile Include="Core\ViewGraphicsOperations.cs" />
     <Compile Include="Core\ProjectParameterOperations.cs" />
+    <Compile Include="Core\EnvironmentCheck.cs" />
     <Compile Include="Core\RenameOperations.cs" />
     <Compile Include="Core\RevitCompat.cs" />
     <Compile Include="Core\RevitIds.cs" />
@@ -189,6 +190,8 @@
     <Compile Include="Core\SmId\SmIdStore.cs" />
     <Compile Include="Core\SmId\SmIdOperations.cs" />
     <Compile Include="UI\SmIdWindows.cs" />
+    <Compile Include="UI\EnvironmentCheckWindow.cs" />
+    <Compile Include="UI\ParameterUi.cs" />
     <Compile Include="CmdSmId.cs" />
     <Compile Include="Core\RevitTransactions.cs" />
     <Compile Include="Core\Rounding.cs" />
@@ -329,6 +332,10 @@
     <Compile Include="Core\Clashes\ElementIdJournal.cs" />
     <Compile Include="Core\Clashes\IdJournalText.cs" />
     <Compile Include="Core\Clashes\ClashRevit.cs" />
+    <Compile Include="Core\Clashes\ModelClashCategories.cs" />
+    <Compile Include="Core\Clashes\ModelClashCheck.cs" />
+    <Compile Include="Core\Clashes\ModelClashStore.cs" />
+    <Compile Include="UI\ModelClashSetupWindow.cs" />
     <Compile Include="UI\AddSharedParametersWindow.xaml.cs">
       <DependentUpon>AddSharedParametersWindow.xaml</DependentUpon>
     </Compile>

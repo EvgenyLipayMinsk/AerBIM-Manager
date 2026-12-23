@@ -3,12 +3,15 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Data;
 using Autodesk.Revit.DB;
 using Microsoft.Win32;
 using AerBIM.Manager.Core;
 using RevitApplication = Autodesk.Revit.ApplicationServices.Application;
+using TextBox = System.Windows.Controls.TextBox;
 
 namespace AerBIM.Manager.UI
 {
@@ -22,7 +25,15 @@ namespace AerBIM.Manager.UI
         private readonly RevitApplication _app;
         private readonly List<CheckItem> _parameters = new List<CheckItem>();
         private readonly List<CheckItem> _categories = new List<CheckItem>();
+        private readonly TextBox _parameterSearch = new TextBox();
+        private readonly TextBox _categorySearch = new TextBox();
+        private readonly TextBlock _counter = ParameterUi.Counter();
+        private readonly Button _preview;
+        private readonly Button _apply;
         private string _loadedPath;
+
+        /// <summary>Были ли изменения в модели за время работы окна.</summary>
+        internal bool Changed { get; private set; }
 
         internal AddSharedParametersWindow(Document doc, RevitApplication app)
         {
@@ -30,7 +41,16 @@ namespace AerBIM.Manager.UI
             _app = app;
             InitializeComponent();
             AerBimAppearance.Apply(this);
-            AerBimAppearance.Primary(this, ApplyButton);
+            _preview = SmIdUi.Button("Предпросмотр", () => Run(dryRun: true));
+            _apply = SmIdUi.Button("Добавить", Apply);
+            AerBimAppearance.Primary(this, _apply);
+            Button close = SmIdUi.Button("Закрыть", Close);
+            close.IsCancel = true;
+            BottomHost.Content = ParameterUi.BottomBar(() => SetChecked(CollectionViewSource.GetDefaultView(_parameters).Cast<CheckItem>(), true),
+                () => SetChecked(_parameters, false), _counter, _preview, _apply, close);
+            ParameterSearchHost.Content = ParameterUi.SearchBox(_parameterSearch, "Поиск по имени или группе…",
+                () => CollectionViewSource.GetDefaultView(_parameters).Refresh());
+            CategorySearchHost.Content = ParameterUi.SearchBox(_categorySearch, "Поиск категории…", RefreshCategories);
             FilePathBox.TextChanged += (sender, args) => OnSelectionChanged();
 
             Title = $"Добавить параметры из ФОП — {doc.Title}";
@@ -47,7 +67,7 @@ namespace AerBIM.Manager.UI
             {
                 foreach (Category category in SharedParameterOperations.BindableCategories(doc))
                 {
-                    _categories.Add(new CheckItem(category.Name, category.Name, null, null, OnSelectionChanged));
+                    _categories.Add(new CheckItem(category.Name, category.Name, null, null, item => OnSelectionChanged()));
                 }
                 CategoryList.ItemsSource = _categories;
                 CollectionViewSource.GetDefaultView(_categories).Filter = CategoryFilter;
@@ -58,7 +78,11 @@ namespace AerBIM.Manager.UI
             parameterView.GroupDescriptions.Add(new PropertyGroupDescription(nameof(CheckItem.Group)));
             parameterView.Filter = ParameterFilter;
 
-            FilePathBox.Text = app.SharedParametersFilename ?? string.Empty;
+            // Файл в Revit не задан или пропал — предлагается ФОП плагина.
+            string current = app.SharedParametersFilename;
+            FilePathBox.Text = File.Exists(current) || !File.Exists(PluginParameterCheck.SharedParameterFilePath)
+                ? current ?? string.Empty
+                : PluginParameterCheck.SharedParameterFilePath;
             LoadFile();
         }
 
@@ -84,6 +108,12 @@ namespace AerBIM.Manager.UI
 
         private void OnReloadFile(object sender, RoutedEventArgs e) => LoadFile();
 
+        private void OnPluginFile(object sender, RoutedEventArgs e)
+        {
+            FilePathBox.Text = PluginParameterCheck.SharedParameterFilePath;
+            LoadFile();
+        }
+
         private void LoadFile()
         {
             _parameters.Clear();
@@ -98,12 +128,15 @@ namespace AerBIM.Manager.UI
                     string tooltip = $"{p.Name}\nGUID: {p.Guid}\nТип данных: {p.DataType}" +
                                      (string.IsNullOrWhiteSpace(p.Description) ? "" : "\n" + p.Description);
                     _parameters.Add(new CheckItem(p.Name, p.Guid.ToString(), p.Group,
-                        string.IsNullOrEmpty(p.DataType) ? null : $"  ({p.DataType})", OnSelectionChanged) { Tooltip = tooltip });
+                        string.IsNullOrEmpty(p.DataType) ? null : $"  ({p.DataType})", OnParameterChecked)
+                        { Tooltip = tooltip, Definition = p });
                 }
                 ResultBox.Text = $"Загружено параметров: {definitions.Count}";
+                RefreshStatuses();
             }
             catch (Exception ex)
             {
+                PluginLog.Warn("parameters.file", ex.Message);
                 ResultBox.Text = "Не удалось прочитать ФОП: " + ex.Message;
                 ResultPanel.IsExpanded = true;
             }
@@ -111,11 +144,79 @@ namespace AerBIM.Manager.UI
             OnSelectionChanged();
         }
 
+        // ---------- Что уже есть в модели ----------
+
+        private void RefreshStatuses()
+        {
+            try
+            {
+                if (_doc.IsFamilyDocument)
+                {
+                    foreach (CheckItem item in _parameters)
+                    {
+                        FamilyParameter same = _doc.FamilyManager.get_Parameter(item.Definition.Guid);
+                        item.Status = same != null ? "в семействе: " + KindText(same.IsInstance)
+                            : _doc.FamilyManager.get_Parameter(item.Name) != null ? "в семействе есть одноимённый параметр с другим GUID или без GUID" : null;
+                    }
+                    return;
+                }
+
+                List<ProjectParameterInfo> existing = ProjectParameterOperations.List(_doc);
+                foreach (CheckItem item in _parameters)
+                {
+                    ProjectParameterInfo same = existing.FirstOrDefault(p => p.Guid == item.Definition.Guid);
+                    ProjectParameterInfo named = same ?? existing.FirstOrDefault(p => p.Name == item.Name);
+                    item.Status = named == null ? null
+                        : (same != null ? "в проекте: " : "в проекте одноимённый с другим GUID: ") +
+                          $"{KindText(named.IsInstance)} ({string.Join(", ", named.Categories)})";
+                }
+            }
+            catch (Exception ex)
+            {
+                PluginLog.Warn("parameters.status", ex.Message);
+                ResultBox.Text = "Не удалось проверить, что уже есть в модели: " + ex.Message;
+                ResultPanel.IsExpanded = true;
+            }
+        }
+
+        private static string KindText(bool isInstance) => isInstance ? "экземпляр" : "тип";
+
+        // ---------- Отметки и категории ----------
+
+        private static void SetChecked(IEnumerable<CheckItem> items, bool value)
+        {
+            foreach (CheckItem item in items.ToList()) item.IsChecked = value;
+        }
+
+        private void OnParameterChecked(CheckItem item)
+        {
+            if (item.IsChecked) SuggestCategories(item.Definition);
+            OnSelectionChanged();
+        }
+
+        /// <summary>Отмечает категории параметра; отмеченное пользователем не снимает.</summary>
+        private void SuggestCategories(SharedParameterDef definition)
+        {
+            if (_categories.Count == 0) return;
+            if (!PluginParameterCheck.TryGetRequired(definition.Guid, out BuiltInCategory[] suggested))
+            {
+                // Описание в ФОП вида «Instance:OST_DataDevices,OST_MechanicalEquipment».
+                Match match = Regex.Match(definition.Description ?? "", @"^\s*(?:Instance|Type):(.*)$");
+                if (!match.Success) return;
+                suggested = match.Groups[1].Value.Split(',')
+                    .Select(name => Enum.TryParse(name.Trim(), out BuiltInCategory category) ? category : BuiltInCategory.INVALID)
+                    .Where(category => category != BuiltInCategory.INVALID).ToArray();
+            }
+            var names = new HashSet<string>(suggested.Select(c => Category.GetCategory(_doc, c)?.Name).Where(n => n != null));
+            SetChecked(_categories.Where(c => names.Contains(c.Name)), true);
+            if (OnlyCheckedCategoriesBox.IsChecked == true) RefreshCategories();
+        }
+
         // ---------- Фильтры ----------
 
         private bool ParameterFilter(object item)
         {
-            string text = ParameterSearchBox.Text?.Trim();
+            string text = _parameterSearch.Text.Trim();
             var p = (CheckItem)item;
             return string.IsNullOrEmpty(text) ||
                    p.Name.IndexOf(text, StringComparison.CurrentCultureIgnoreCase) >= 0 ||
@@ -129,14 +230,11 @@ namespace AerBIM.Manager.UI
             {
                 return false;
             }
-            string text = CategorySearchBox.Text?.Trim();
+            string text = _categorySearch.Text.Trim();
             return string.IsNullOrEmpty(text) || c.Name.IndexOf(text, StringComparison.CurrentCultureIgnoreCase) >= 0;
         }
 
-        private void OnParameterSearchChanged(object sender, RoutedEventArgs e) =>
-            CollectionViewSource.GetDefaultView(_parameters).Refresh();
-
-        private void OnCategoryFilterChanged(object sender, RoutedEventArgs e)
+        private void RefreshCategories()
         {
             if (_categories.Count > 0)
             {
@@ -144,17 +242,18 @@ namespace AerBIM.Manager.UI
             }
         }
 
+        private void OnCategoryFilterChanged(object sender, RoutedEventArgs e) => RefreshCategories();
+
         private void OnSelectionChanged()
         {
             int parameters = _parameters.Count(p => p.IsChecked);
-            ParameterCountText.Text = $"выбрано {parameters} из {_parameters.Count}";
             int categories = _categories.Count(c => c.IsChecked);
             bool pathLoaded = _loadedPath != null &&
                 string.Equals(FilePathBox.Text.Trim(), _loadedPath, StringComparison.OrdinalIgnoreCase);
             bool ready = pathLoaded && parameters > 0 && (_doc.IsFamilyDocument || categories > 0);
-            PreviewButton.IsEnabled = ApplyButton.IsEnabled = ready;
-            SelectionText.Text = _loadedPath != null && !pathLoaded ? "Загрузите изменённый путь к ФОП."
-                : _doc.IsFamilyDocument ? $"Параметров: {parameters}" : $"Параметров: {parameters}, категорий: {categories}";
+            _preview.IsEnabled = _apply.IsEnabled = ready;
+            _counter.Text = _loadedPath != null && !pathLoaded ? "Загрузите изменённый путь к ФОП."
+                : _doc.IsFamilyDocument ? $"Отмечено: {parameters}" : $"Отмечено: {parameters}, категорий: {categories}";
         }
 
         // ---------- Выполнение ----------
@@ -178,9 +277,7 @@ namespace AerBIM.Manager.UI
             };
         }
 
-        private void OnPreview(object sender, RoutedEventArgs e) => Run(dryRun: true);
-
-        private void OnApply(object sender, RoutedEventArgs e)
+        private void Apply()
         {
             int count = _parameters.Count(p => p.IsChecked);
             string question = _doc.IsFamilyDocument
@@ -200,23 +297,28 @@ namespace AerBIM.Manager.UI
             {
                 AddSharedParametersResult result = SharedParameterOperations.Add(_doc, _app, BuildRequest(dryRun));
                 ResultBox.Text = result.ToText();
+                if (!dryRun && result.ChangeCount > 0)
+                {
+                    Changed = true;
+                    RefreshStatuses();
+                }
             }
             catch (Exception ex)
             {
+                PluginLog.Warn("parameters.add", ex.ToString());
                 ResultBox.Text = "Ошибка: " + ex.Message;
             }
         }
-
-        private void OnClose(object sender, RoutedEventArgs e) => Close();
 
         // ---------- Модель строки ----------
 
         internal sealed class CheckItem : INotifyPropertyChanged
         {
-            private readonly Action _onChanged;
+            private readonly Action<CheckItem> _onChanged;
             private bool _isChecked;
+            private string _status;
 
-            public CheckItem(string name, string key, string group, string dataType, Action onChanged)
+            public CheckItem(string name, string key, string group, string dataType, Action<CheckItem> onChanged)
             {
                 Name = name;
                 Key = key;
@@ -230,6 +332,17 @@ namespace AerBIM.Manager.UI
             public string Group { get; }
             public string DataType { get; }
             public string Tooltip { get; set; }
+            internal SharedParameterDef Definition { get; set; }
+
+            public string Status
+            {
+                get => _status;
+                set
+                {
+                    _status = value;
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Status)));
+                }
+            }
 
             public bool IsChecked
             {
@@ -242,7 +355,7 @@ namespace AerBIM.Manager.UI
                     }
                     _isChecked = value;
                     PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsChecked)));
-                    _onChanged?.Invoke();
+                    _onChanged?.Invoke(this);
                 }
             }
 

@@ -2,24 +2,29 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Добавить параметры из ФОП" Width="900" Height="680" MinWidth="700" MinHeight="500"
-        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" FontSize="12">
-    <Grid Margin="10">
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <Grid Margin="12">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
+        <TextBlock Grid.Row="0" TextWrapping="Wrap" Margin="0,0,0,8"
+                   Text="Отметьте параметры, которые нужно добавить, и категории для них. Под параметром видно, есть ли он уже в модели."/>
+
         <!-- ФОП -->
-        <DockPanel Grid.Row="0" Margin="0,0,0,8">
+        <DockPanel Grid.Row="1" Margin="0,0,0,8">
             <TextBlock DockPanel.Dock="Left" Text="ФОП:" VerticalAlignment="Center" Margin="0,0,6,0"/>
-            <Button DockPanel.Dock="Right" Content="Загрузить" Click="OnReloadFile"/>
-            <Button DockPanel.Dock="Right" Content="Обзор…" Click="OnBrowseFile"/>
+            <Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="Загрузить" Click="OnReloadFile"/>
+            <Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="ФОП плагина" Click="OnPluginFile"/>
+            <Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="Обзор…" Click="OnBrowseFile"/>
             <TextBox x:Name="FilePathBox" VerticalContentAlignment="Center"/>
         </DockPanel>
 
-        <Grid Grid.Row="1">
+        <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="3*"/>
                 <ColumnDefinition Width="8"/>
@@ -29,10 +34,7 @@
             <!-- Параметры из ФОП -->
             <DockPanel Grid.Column="0">
                 <TextBlock DockPanel.Dock="Top" FontWeight="SemiBold" Text="Параметры ФОП" Margin="0,0,0,4"/>
-                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
-                    <TextBlock x:Name="ParameterCountText" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="6,0,0,0" Foreground="Gray"/>
-                    <TextBox x:Name="ParameterSearchBox" TextChanged="OnParameterSearchChanged" AutomationProperties.Name="Поиск параметров" ToolTip="Поиск по имени или группе"/>
-                </DockPanel>
+                <ContentControl x:Name="ParameterSearchHost" DockPanel.Dock="Top" Focusable="False" Margin="0,0,0,4"/>
                 <ListBox x:Name="ParameterList" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                     <ListBox.GroupStyle>
                         <GroupStyle>
@@ -46,10 +48,13 @@
                     <ListBox.ItemTemplate>
                         <DataTemplate>
                             <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" ToolTip="{Binding Tooltip}">
-                                <TextBlock TextWrapping="Wrap">
-                                    <Run Text="{Binding Name, Mode=OneWay}"/>
-                                    <Run Text="{Binding DataType, Mode=OneWay}" Foreground="Gray"/>
-                                </TextBlock>
+                                <StackPanel>
+                                    <TextBlock TextWrapping="Wrap">
+                                        <Run Text="{Binding Name, Mode=OneWay}"/>
+                                        <Run Text="{Binding DataType, Mode=OneWay}" Foreground="Gray"/>
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding Status}" TextWrapping="Wrap" FontSize="11" Foreground="Gray"/>
+                                </StackPanel>
                             </CheckBox>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
@@ -76,10 +81,12 @@
 
                 <DockPanel x:Name="CategoryPanel">
                     <TextBlock DockPanel.Dock="Top" FontWeight="SemiBold" Text="Категории" Margin="0,4,0,4"/>
+                    <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Foreground="Gray" Margin="0,0,0,4"
+                               Text="Плагин отмечает категории по выбранным параметрам. Проверьте их: каждый отмеченный параметр получит все отмеченные категории."/>
                     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
                         <CheckBox x:Name="OnlyCheckedCategoriesBox" DockPanel.Dock="Right" Content="выбранные" VerticalAlignment="Center"
                                   Margin="6,0,0,0" Checked="OnCategoryFilterChanged" Unchecked="OnCategoryFilterChanged"/>
-                        <TextBox x:Name="CategorySearchBox" TextChanged="OnCategoryFilterChanged" AutomationProperties.Name="Поиск категорий" ToolTip="Поиск категории"/>
+                        <ContentControl x:Name="CategorySearchHost" Focusable="False"/>
                     </DockPanel>
                     <ListBox x:Name="CategoryList">
                         <ListBox.ItemTemplate>
@@ -92,16 +99,11 @@
             </DockPanel>
         </Grid>
 
-        <Expander Grid.Row="2" x:Name="ResultPanel" Header="Результат" Margin="0,8,0,0">
+        <Expander Grid.Row="3" x:Name="ResultPanel" Header="Результат" Margin="0,8,0,0">
             <TextBox x:Name="ResultBox" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
-                     AutomationProperties.Name="Результат проверки или добавления" MaxHeight="140"/>
+                     AutomationProperties.Name="Результат проверки или добавления" MaxHeight="160"/>
         </Expander>
 
-        <DockPanel Grid.Row="3" Margin="0,10,0,0" LastChildFill="False">
-            <TextBlock x:Name="SelectionText" DockPanel.Dock="Left" VerticalAlignment="Center" Foreground="Gray"/>
-            <Button DockPanel.Dock="Right" Content="Закрыть" IsCancel="True" Click="OnClose"/>
-            <Button DockPanel.Dock="Right" Margin="8,0,8,0" x:Name="ApplyButton" Content="Добавить" FontWeight="SemiBold" Click="OnApply"/>
-            <Button DockPanel.Dock="Right" x:Name="PreviewButton" Content="Предпросмотр" Click="OnPreview"/>
-        </DockPanel>
+        <ContentControl x:Name="BottomHost" Grid.Row="4" Focusable="False"/>
     </Grid>
 </Window>

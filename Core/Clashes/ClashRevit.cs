@@ -22,6 +22,9 @@ namespace AerBIM.Manager.Core.Clashes
         /// <summary>Вид на пользователя: при совместной работе общий вид был бы занят тем, кто менял его последним.</summary>
         private static string ViewName(Document doc) =>
             "AerBIM — Коллизии" + (doc.IsWorkshared ? " — " + doc.Application.Username : "");
+
+        /// <summary>Свой вид коллизий: подрезан кубом вокруг последней показанной и как область проверки не годится.</summary>
+        internal static bool IsClashView(View view) => view is View3D && view.Name == ViewName(view.Document);
         private const double HalfBoxM = 1.5; // куб 3 × 3 × 3 м вокруг коллизии
 
         private sealed class Found
@@ -38,6 +41,7 @@ namespace AerBIM.Manager.Core.Clashes
             UIDocument ui = app.ActiveUIDocument;
             Document doc = ui?.Document;
             if (doc == null || doc.IsFamilyDocument) return "Откройте проект.";
+            if (item.FromModel) return ShowModelClash(app, ui, doc, item, out focus);
             ElementIdJournal.FlushAll();
 
             var sources = Candidates(doc);
@@ -182,6 +186,53 @@ namespace AerBIM.Manager.Core.Clashes
             if (notFound.Count > 0) parts.Add($"не найдены: {string.Join(", ", notFound)}");
             if (point == null && item.Point == null && !item.IsViewpoint) parts.Add("точки коллизии в отчёте нет — показан габарит элементов");
             return parts.Count == 0 ? "Показано." : string.Join("; ", parts) + ".";
+        }
+
+        /// <summary>Коллизия проверки модели: элементы и точка известны точно, координаты не подбираются.</summary>
+        private static string ShowModelClash(UIApplication app, UIDocument ui, Document doc, ClashItem item, out ViewFocus focus)
+        {
+            focus = null;
+            if (!string.Equals(ModelClashCheck.StorePathOf(doc), item.Source, StringComparison.OrdinalIgnoreCase))
+                return "Коллизия найдена в другой модели. Откройте проверенную модель.";
+            if (item.BoxMin == null || item.BoxMax == null) return "У коллизии нет габарита. Повторите проверку.";
+
+            var found = new List<Found>();
+            foreach (ClashSide side in new[] { item.Item1, item.Item2 })
+            {
+                Document source = doc;
+                Transform transform = Transform.Identity;
+                bool host = string.IsNullOrEmpty(side.LinkUniqueId);
+                if (!host)
+                {
+                    var link = doc.GetElement(side.LinkUniqueId) as RevitLinkInstance;
+                    source = link?.GetLinkDocument();
+                    if (source == null) return $"Связь «{side.File}» выгружена или удалена. Загрузите её или повторите проверку.";
+                    transform = link.GetTotalTransform();
+                }
+                Element element = side.Id == null ? null : source.GetElement(RevitIds.ToElementId(side.Id.GetValueOrDefault()));
+                if (element == null) return $"Элемент {Describe(side)} удалён. Повторите проверку.";
+                found.Add(new Found { Element = element, Transform = transform, InHost = host });
+            }
+
+            XYZ lower = new XYZ(item.BoxMin[0], item.BoxMin[1], item.BoxMin[2]);
+            XYZ upper = new XYZ(item.BoxMax[0], item.BoxMax[1], item.BoxMax[2]);
+            XYZ center = (lower + upper) / 2;
+            double margin = 0.5 / 0.3048, smallest = HalfBoxM / 0.3048;
+            var half = new XYZ(Math.Max(smallest, (upper.X - lower.X) / 2 + margin),
+                Math.Max(smallest, (upper.Y - lower.Y) / 2 + margin), Math.Max(smallest, (upper.Z - lower.Z) / 2 + margin));
+            XYZ min = center - half, max = center + half;
+
+            View3D view = PrepareView(doc);
+            using (var t = new Transaction(doc, "AerBIM: показать коллизию"))
+            {
+                RevitTransactions.Start(t);
+                view.SetSectionBox(new BoundingBoxXYZ { Min = min, Max = max });
+                view.IsSectionBoxActive = true;
+                RevitTransactions.CommitOrThrow(t);
+            }
+            if (ui.ActiveView.Id != view.Id) ui.ActiveView = view;
+            focus = new ViewFocus(view, min, max, HostIds(found));
+            return found.Any(f => !f.InHost) ? "Показано. Элементы связей не выделяются." : "Показано.";
         }
 
         private static List<ElementId> HostIds(IEnumerable<Found> found) =>

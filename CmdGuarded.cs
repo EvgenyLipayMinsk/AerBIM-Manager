@@ -6,6 +6,7 @@ using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using AerBIM.Manager.Core;
+using AerBIM.Manager.UI;
 
 namespace AerBIM.Manager
 {
@@ -70,13 +71,27 @@ namespace AerBIM.Manager
             try
             {
                 using (MarkingSettings.ModelScope(ui?.Document))
-                    return new TCommand().Execute(commandData, ref message, elements);
+                    return BeforeCommand(commandData.Application)
+                        ? new TCommand().Execute(commandData, ref message, elements)
+                        : Result.Cancelled;
             }
             finally
             {
                 ViewSession.Ui = null;
             }
         }
+
+        /// <summary>Шаг перед командой; false — команда не запускается.</summary>
+        protected virtual bool BeforeCommand(UIApplication uiApp) => true;
+    }
+
+    /// <summary>Команды кабельного журнала: перед запуском проверяется среда.</summary>
+    public abstract class GuardedJournalCommand<TCommand> : GuardedCommand<TCommand> where TCommand : IExternalCommand, new()
+    {
+        protected abstract string SystemKey { get; }
+
+        protected override bool BeforeCommand(UIApplication uiApp) =>
+            ProjectGuard.AllowJournal(uiApp, SystemKey, CommandName);
     }
 
     /// <summary>Информационные окна, скрытые галочкой. Живёт до закрытия Revit и нигде не сохраняется.</summary>
@@ -120,8 +135,8 @@ namespace AerBIM.Manager
 
     internal static class ProjectGuard
     {
-        /// <summary>Проверяет привязки, нужные выбранной системе маркировки.</summary>
-        public static bool AllowMarking(UIApplication uiApp, MarkDevicesRequest request)
+        /// <summary>Проверяет среду перед маркировкой выбранной системы.</summary>
+        public static bool AllowMarking(UIApplication uiApp, MarkDevicesRequest request, string command = "marking")
         {
             Document doc = uiApp.ActiveUIDocument?.Document;
             if (doc == null || doc.IsFamilyDocument)
@@ -129,98 +144,90 @@ namespace AerBIM.Manager
                 return true; // параметры проекта к семейству не относятся
             }
 
-            var required = MarkingBindings(request);
-            List<ParameterIssue> issues = PluginParameterCheck.Check(doc, scope: required);
-            if (issues.Count == 0)
+            return Allow(uiApp, doc, new EnvironmentPlan
             {
-                return true;
-            }
-            PluginLog.Info("parameters.issues", string.Join("; ", issues.Select(i => $"{i.Name}: {i.Kind}")));
-
-
-            bool canFix = issues.Any(i => i.CanFix);
-            bool addressCountConflict = issues.Any(i => i.Guid == PluginParameterCheck.AddressCountGuid && !i.CanFix);
-            var dialog = new TaskDialog("Проверка параметров проекта")
-            {
-                MainInstruction = "Для выбранной системы не настроены параметры маркировки",
-                MainContent = PluginParameterCheck.Report(issues),
-                CommonButtons = TaskDialogCommonButtons.Cancel,
-            };
-            if (canFix)
-            {
-                dialog.AddCommandLink(TaskDialogCommandLinkId.CommandLink1, "Добавить параметры и категории", "Загрузить недостающее из ФОП плагина и продолжить");
-            }
-            if (!addressCountConflict)
-            {
-                dialog.AddCommandLink(TaskDialogCommandLinkId.CommandLink2, "Продолжить без изменений", "Команда может работать неполно");
-                dialog.DefaultButton = TaskDialogResult.CommandLink2;
-            }
-
-            TaskDialogResult answer = dialog.Show();
-            if (answer == TaskDialogResult.CommandLink2)
-            {
-                return !addressCountConflict;
-            }
-            if (answer != TaskDialogResult.CommandLink1)
-            {
-                return false;
-            }
-
-            try
-            {
-                PluginParameterCheck.Fix(doc, uiApp.Application, issues, false);
-                List<ParameterIssue> left = PluginParameterCheck.Check(doc, scope: required);
-                if (left.Count > 0)
-                {
-                    TaskDialog.Show("Проверка параметров проекта", "Исправлено не всё:\n\n" + PluginParameterCheck.Report(left));
-                }
-                return !left.Any(i => i.Guid == PluginParameterCheck.AddressCountGuid);
-            }
-            catch (Exception ex)
-            {
-                TaskDialog.Show("Проверка параметров проекта", "Не удалось добавить параметры: " + ex.Message);
-                return false;
-            }
+                Command = $"{command}-{request.System}",
+                Title = "Проверка перед маркировкой: " + SystemLabel(request.System),
+                System = request.System,
+                IsMarking = true,
+                Requirements = floor => EnvironmentCheck.Marking(request, floor),
+            });
         }
 
-        private static Dictionary<string, BuiltInCategory[]> MarkingBindings(MarkDevicesRequest request)
+        /// <summary>Проверяет среду перед кабельным журналом.</summary>
+        public static bool AllowJournal(UIApplication uiApp, string system, string command)
         {
-            const BuiltInCategory controller = DeviceCategories.Controller;
-            string system = request.System == "aps" || request.System == "souye" ? request.System : "security";
-            BuiltInCategory[] devices = DeviceCategories.For(system).ToArray();
-            BuiltInCategory[] devicesAndController = devices.Append(controller).ToArray();
-            var required = new Dictionary<string, BuiltInCategory[]>
+            Document doc = uiApp.ActiveUIDocument?.Document;
+            if (doc == null || doc.IsFamilyDocument)
             {
-                [DeviceMarkingOperations.ParamProductName] = new[] { controller },
-                [DeviceMarkingOperations.ParamBco] = devices,
-                [DeviceMarkingOperations.ParamMark] = devices,
-            };
-            if (request.System == "aps") required[PluginParameterCheck.AddressCountName] = devices;
-            if (PluginParameterCheck.IsStandardFloor(MarkingSettings.CurrentFloorParameter()))
-                required[MarkingSettings.DefaultFloorParameter] = request.Order == "route"
-                    ? devicesAndController.Append(BuiltInCategory.OST_MechanicalEquipment).ToArray()
-                    : devicesAndController;
-
-            if (request.System == "security")
-            {
-                required[DeviceMarkingOperations.ParamAddress] = devices;
-                return required;
+                TaskDialog.Show("Кабельный журнал", doc == null
+                    ? "Откройте проект."
+                    : "Открыто семейство. Кабельный журнал формируется только в проекте.");
+                return false;
             }
 
-            if (!request.FunctionalZones || !string.IsNullOrWhiteSpace(request.Building))
-                required[DeviceMarkingOperations.ParamBuilding] = request.FunctionalZones ? devices : devicesAndController;
-            required[DeviceMarkingOperations.ParamController] = request.System == "souye" ? devicesAndController : devices;
-            required[DeviceMarkingOperations.ParamLine] = devices;
-            return required;
+            return Allow(uiApp, doc, new EnvironmentPlan
+            {
+                Command = command,
+                Title = "Проверка перед КЖ: " + SystemLabel(system),
+                System = system,
+                Requirements = floor => EnvironmentCheck.Journal(system, floor, MarkingSettings.CurrentJournal().SouyeFunctionalZones),
+            });
+        }
+
+        private static string SystemLabel(string system) => system == "aps" ? "АПС" : system == "souye" ? "СОУЭ" : "СОТС";
+
+        private static bool Allow(UIApplication uiApp, Document doc, EnvironmentPlan plan)
+        {
+            List<EnvironmentFinding> findings = EnvironmentCheck.Check(doc, plan);
+            if (findings.Count == 0) return true;
+            PluginLog.Info("environment.issues", plan.Title + " | " + string.Join("; ", findings.Select(f => $"{f.Parameter}: {f.State}")));
+
+            // Только «Желательно» — напоминаем один раз за сеанс.
+            if (findings.All(f => f.Optional))
+            {
+                string key = $"environment|{plan.Command}|{(string.IsNullOrEmpty(doc.PathName) ? doc.Title : doc.PathName)}";
+                if (SessionWindows.IsHidden(key)) return true;
+                SessionWindows.Hide(key);
+            }
+
+            var window = new EnvironmentCheckWindow(uiApp, plan, findings);
+            new System.Windows.Interop.WindowInteropHelper(window).Owner = uiApp.MainWindowHandle;
+            return window.ShowDialog() == true;
         }
     }
 
     [Transaction(TransactionMode.Manual)] public class GuardRemoveParameters : GuardedCommand<CmdRemoveParameters> { }
     [Transaction(TransactionMode.Manual)] public class GuardAddSharedParameters : GuardedCommand<CmdAddSharedParameters> { }
     [Transaction(TransactionMode.Manual)] public class GuardMarkDevices : GuardedCommand<CmdMarkDevices> { }
-    [Transaction(TransactionMode.Manual)] public class GuardJournalSecurityAll : GuardedCommand<ExportCableJournalCommand> { }
-    [Transaction(TransactionMode.Manual)] public class GuardJournalSecurityByParam : GuardedCommand<ExportCableJournalByParamCommand> { }
-    [Transaction(TransactionMode.Manual)] public class GuardJournalAps : GuardedCommand<ExportApsCableJournalCommand> { }
-    [Transaction(TransactionMode.Manual)] public class GuardJournalApsConnection : GuardedCommand<ExportApsConnectionJournalCommand> { }
-    [Transaction(TransactionMode.Manual)] public class GuardJournalSouye : GuardedCommand<ExportSouyeCableJournalCommand> { }
+
+    [Transaction(TransactionMode.Manual)]
+    public class GuardJournalSecurityAll : GuardedJournalCommand<ExportCableJournalCommand>
+    {
+        protected override string SystemKey => "security";
+    }
+
+    [Transaction(TransactionMode.Manual)]
+    public class GuardJournalSecurityByParam : GuardedJournalCommand<ExportCableJournalByParamCommand>
+    {
+        protected override string SystemKey => "security";
+    }
+
+    [Transaction(TransactionMode.Manual)]
+    public class GuardJournalAps : GuardedJournalCommand<ExportApsCableJournalCommand>
+    {
+        protected override string SystemKey => "aps";
+    }
+
+    [Transaction(TransactionMode.Manual)]
+    public class GuardJournalApsConnection : GuardedJournalCommand<ExportApsConnectionJournalCommand>
+    {
+        protected override string SystemKey => "aps";
+    }
+
+    [Transaction(TransactionMode.Manual)]
+    public class GuardJournalSouye : GuardedJournalCommand<ExportSouyeCableJournalCommand>
+    {
+        protected override string SystemKey => "souye";
+    }
 }

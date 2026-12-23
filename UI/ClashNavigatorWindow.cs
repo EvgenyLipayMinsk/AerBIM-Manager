@@ -135,10 +135,23 @@ namespace AerBIM.Manager.UI
     /// <summary>
     /// Окно работы с отчётом Navisworks: список коллизий, переход вперёд/назад с показом в модели,
     /// статус (в работе, передано смежному разделу, фиктивная, исправлено) и комментарий, выгрузка в Excel.
+    /// Второй режим — «Модель»: вместо отчёта показывается результат своей проверки (<see cref="ModelClashCheck"/>).
     /// </summary>
     internal sealed class ClashNavigatorWindow : Window
     {
-        private static ClashNavigatorWindow _current;
+        private const int StepMs = 250;
+        private static ClashNavigatorWindow _current, _currentCheck;
+
+        private readonly bool _checkMode;
+        private ModelClashCheck _check;          // идущая проверка
+        private ModelClashResult _result;        // показанный результат
+        private string _storePath, _loadError, _modelFolder;
+        private int _checkRun;
+        private bool _closing;
+        private Button _newCheck;
+        private readonly DockPanel _progressPanel = new DockPanel { Margin = new Thickness(0, 0, 0, 8), Visibility = Visibility.Collapsed };
+        private readonly ProgressBar _progress = new ProgressBar { Width = 220, Height = 16, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
+        private readonly TextBlock _progressText = new TextBlock { TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
 
         private readonly RevitActionQueue _revit;
         private ClashReport _report = new ClashReport();
@@ -186,55 +199,80 @@ namespace AerBIM.Manager.UI
             [ClashStatus.Fixed] = Color.FromRgb(59, 109, 17),
         };
 
-        public static void Open(UIApplication app)
+        public static void Open(UIApplication app) => Open(app, false);
+
+        public static void OpenModel(UIApplication app) => Open(app, true);
+
+        private static void Open(UIApplication app, bool checkMode)
         {
-            if (_current != null)
+            ClashNavigatorWindow window = checkMode ? _currentCheck : _current;
+            if (window != null)
             {
-                if (_current.WindowState == WindowState.Minimized) _current.WindowState = WindowState.Normal;
-                _current.Activate();
+                if (window.WindowState == WindowState.Minimized) window.WindowState = WindowState.Normal;
+                window.Activate();
                 return;
             }
-            _current = new ClashNavigatorWindow(new RevitActionQueue());
-            new WindowInteropHelper(_current).Owner = Process.GetCurrentProcess().MainWindowHandle;
-            _current._app = app;
-            _current._revitUser = app.Application.Username ?? "";
-            _current.SetModel(app.ActiveUIDocument?.Document);
+            window = new ClashNavigatorWindow(new RevitActionQueue(), checkMode);
+            new WindowInteropHelper(window).Owner = Process.GetCurrentProcess().MainWindowHandle;
+            window._app = app;
+            window._revitUser = app.Application.Username ?? "";
+            window.SetModel(app.ActiveUIDocument?.Document);
             // Переключились на другую модель — список коллизий перестраивается под неё
-            app.ViewActivated += OnViewActivated;
-            _current.Closing += (s, e) => _current.SaveComment();
-            _current.Closed += (s, e) =>
+            app.ViewActivated += window.OnViewActivated;
+            window.Closing += (s, e) => { window.SaveComment(); window._closing = true; window.SaveStopped(); };
+            window.Closed += (s, e) =>
             {
-                try { _current._app.ViewActivated -= OnViewActivated; } catch (Exception repositoryRuleException) {  AerBIM.Manager.Core.PluginLog.Warn("ClashNavigatorWindow.handled", repositoryRuleException.Message); }
-                _current._revit.Close();
-                _current = null;
+                try { window._app.ViewActivated -= window.OnViewActivated; } catch (Exception repositoryRuleException) {  AerBIM.Manager.Core.PluginLog.Warn("ClashNavigatorWindow.handled", repositoryRuleException.Message); }
+                window._revit.Close();
+                if (checkMode) _currentCheck = null;
+                else _current = null;
             };
-            _current.Show();
+            if (checkMode) _currentCheck = window;
+            else _current = window;
+            window.Show();
         }
 
-        private static void OnViewActivated(object sender, Autodesk.Revit.UI.Events.ViewActivatedEventArgs e)
+        private void OnViewActivated(object sender, Autodesk.Revit.UI.Events.ViewActivatedEventArgs e)
         {
-            ClashNavigatorWindow w = _current;
-            if (w == null) return;
             Autodesk.Revit.DB.Document doc = e.Document;
             string key = doc == null ? "" : doc.PathName + "|" + doc.Title;
-            if (key == w._modelKey) return; // тот же документ (в т.ч. наш вид коллизий) — ничего не меняем
+            if (key == _modelKey) return; // тот же документ (в т.ч. наш вид коллизий) — ничего не меняем
             List<string> names = ClashRevit.ModelNames(doc);
             string title = doc?.Title ?? "";
-            w.Dispatcher.BeginInvoke(new Action(() => w.ApplyModel(key, names, title)));
+            string store = StoreOf(doc), folder = FolderOf(doc);
+            Dispatcher.BeginInvoke(new Action(() => ApplyModel(key, names, title, store, folder)));
         }
 
         /// <summary>Вызывается в контексте Revit API: имена модели читаются здесь, окно обновляется своим потоком.</summary>
         private void SetModel(Autodesk.Revit.DB.Document doc)
         {
-            ApplyModel(doc == null ? "" : doc.PathName + "|" + doc.Title, ClashRevit.ModelNames(doc), doc?.Title ?? "");
+            ApplyModel(doc == null ? "" : doc.PathName + "|" + doc.Title, ClashRevit.ModelNames(doc), doc?.Title ?? "",
+                StoreOf(doc), FolderOf(doc));
         }
 
-        private void ApplyModel(string key, List<string> names, string title)
+        private string StoreOf(Autodesk.Revit.DB.Document doc) =>
+            !_checkMode || doc == null || doc.IsFamilyDocument ? null : ModelClashCheck.StorePathOf(doc);
+
+        /// <summary>Папка модели для выгрузки; у облачной и несохранённой модели — «Документы».</summary>
+        private static string FolderOf(Autodesk.Revit.DB.Document doc)
+        {
+            string path = doc?.PathName;
+            string folder = string.IsNullOrEmpty(path) || !File.Exists(path) ? null : Path.GetDirectoryName(path);
+            return folder ?? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+        }
+
+        private void ApplyModel(string key, List<string> names, string title, string store, string folder)
         {
             _modelKey = key;
             _modelNames = names;
             _modelTitle = title ?? "";
+            _modelFolder = folder;
             _onlyModel.Content = string.IsNullOrEmpty(title) ? "Только активная модель" : $"Только модель «{title}»";
+            if (_checkMode)
+            {
+                LoadResult(store);
+                return;
+            }
             if (_list != null && _report.Items.Count > 0)
             {
                 SaveComment();
@@ -246,13 +284,14 @@ namespace AerBIM.Manager.UI
         private bool InModel(ClashItem item) => ClashReportFileOperations.InModel(item, _modelNames);
 
         /// <summary>Фильтр по модели работает, только если в отчёте есть файлы элементов (в точках обзора их нет).</summary>
-        private bool ModelFilterOn => _onlyModel.IsChecked == true && _modelNames.Count > 0
+        private bool ModelFilterOn => !_checkMode && _onlyModel.IsChecked == true && _modelNames.Count > 0
             && _report.Items.Any(i => !string.IsNullOrEmpty(i.Item1.File) || !string.IsNullOrEmpty(i.Item2.File));
 
-        private ClashNavigatorWindow(RevitActionQueue revit)
+        private ClashNavigatorWindow(RevitActionQueue revit, bool checkMode)
         {
             _revit = revit;
-            Title = "Коллизии Navisworks";
+            _checkMode = checkMode;
+            Title = checkMode ? "Коллизии в модели" : "Коллизии Navisworks";
             Width = 980;
             Height = 640;
             MinWidth = 760;
@@ -261,19 +300,31 @@ namespace AerBIM.Manager.UI
             ShowInTaskbar = false;
             AerBimAppearance.Apply(this);
             System.Windows.Automation.AutomationProperties.SetName(_filter, "Статус коллизий");
-            System.Windows.Automation.AutomationProperties.SetName(_list, "Коллизии отчёта");
+            System.Windows.Automation.AutomationProperties.SetName(_list, checkMode ? "Коллизии модели" : "Коллизии отчёта");
             System.Windows.Automation.AutomationProperties.SetName(_comment, "Комментарий к коллизии");
 
             var root = new DockPanel { Margin = new Thickness(12) };
 
             // Верх: открыть отчёт, фильтр
             var top = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
-            var open = Btn("Открыть отчёт…", (s, e) => OpenReport());
+            var open = checkMode ? _newCheck = Btn("Новая проверка…", (s, e) => NewCheck())
+                : Btn("Открыть отчёт…", (s, e) => OpenReport());
             DockPanel.SetDock(open, Dock.Left);
             top.Children.Add(open);
             top.Children.Add(_files);
             root.Children.Add(top);
             DockPanel.SetDock(top, Dock.Top);
+
+            var stop = Btn("Остановить", (s, e) => StopCheck());
+            stop.Margin = new Thickness(8, 0, 0, 0);
+            DockPanel.SetDock(stop, Dock.Right);
+            DockPanel.SetDock(_progress, Dock.Left);
+            System.Windows.Automation.AutomationProperties.SetName(_progress, "Ход проверки");
+            _progressPanel.Children.Add(stop);
+            _progressPanel.Children.Add(_progress);
+            _progressPanel.Children.Add(_progressText);
+            root.Children.Add(_progressPanel);
+            DockPanel.SetDock(_progressPanel, Dock.Top);
 
             // Счётчики переносятся на следующую строку, а не обрезаются, когда окно узкое
             var filterBar = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
@@ -289,6 +340,7 @@ namespace AerBIM.Manager.UI
             filterBar.Children.Add(_filter);
             filterBar.Children.Add(_onlyModel);
             filterBar.Children.Add(_counts);
+            if (checkMode) _onlyModel.Visibility = Visibility.Collapsed;
             root.Children.Add(filterBar);
             DockPanel.SetDock(filterBar, Dock.Top);
 
@@ -351,7 +403,8 @@ namespace AerBIM.Manager.UI
             _pasteScreenshot = Btn("Вставить скрин из буфера", (s, e) => PasteScreenshot());
             _pasteScreenshot.ToolTip = "Скопируйте изображение (например, Win+Shift+S) и вставьте его в выбранную коллизию. Ctrl+V вне поля комментария — вставить скрин.";
             _removeScreenshot = Btn("Убрать скрин", (s, e) => ChangeScreenshot(null));
-            _removeScreenshot.ToolTip = "Убрать добавленный скриншот и показать исходную картинку Navisworks, если она есть.";
+            _removeScreenshot.ToolTip = checkMode ? "Убрать добавленный скриншот."
+                : "Убрать добавленный скриншот и показать исходную картинку Navisworks, если она есть.";
             screenshots.Children.Add(_pasteScreenshot);
             screenshots.Children.Add(_removeScreenshot);
             card.Children.Add(screenshots);
@@ -395,6 +448,202 @@ namespace AerBIM.Manager.UI
             if (e.Key == Key.Down || e.Key == Key.Right || e.Key == Key.PageDown) { Step(1); e.Handled = true; }
             else if (e.Key == Key.Up || e.Key == Key.Left || e.Key == Key.PageUp) { Step(-1); e.Handled = true; }
         }
+
+        // ===================== Проверка модели =====================
+
+        private void LoadResult(string store)
+        {
+            string keep = Selected?.Key;
+            bool same = store != null && string.Equals(store, _storePath, StringComparison.OrdinalIgnoreCase);
+            SaveComment();
+            _storePath = store;
+            _result = null;
+            _loadError = null;
+            var report = new ClashReport();
+            try
+            {
+                if (store != null)
+                {
+                    _result = ModelClashStore.Read(store);
+                    report = ModelClashStore.ToReport(store, _result);
+                }
+            }
+            catch (Exception ex)
+            {
+                PluginLog.Warn("clash.model.load", ex.ToString());
+                _result = null;
+                _loadError = ex.Message;
+            }
+            _report = report;
+            SetExportStatus("");
+            if (!same) _imagePreview.IsExpanded = false;
+            UpdateResultInfo();
+            Refresh(same ? report.Items.FirstOrDefault(i => i.Key == keep) : null);
+        }
+
+        private void UpdateResultInfo()
+        {
+            if (_result == null)
+            {
+                _files.Text = "";
+                _files.ToolTip = null;
+                return;
+            }
+            var parts = new List<string>
+            {
+                _result.CheckedAt.Length >= 16 ? _result.CheckedAt.Substring(0, 16) : _result.CheckedAt,
+                _result.ScopeName,
+                "с чем: " + string.Join(", ", _result.Against),
+                _result.Complete ? "полная" : "неполная",
+            };
+            if (_result.FailedPairs > 0) parts.Add($"не проверено пар: {_result.FailedPairs}");
+            if (_result.NoSolidElements > 0) parts.Add($"элементов без тел: {_result.NoSolidElements}");
+            var warnings = _report.Warnings.Concat(_result.Warnings).ToList();
+            _files.Text = string.Join(" · ", parts);
+            _files.ToolTip = warnings.Count > 0 ? string.Join("\n", warnings) : null;
+            if (_report.Warnings.Count > 0) _files.Text += "\n" + string.Join("\n", _report.Warnings);
+        }
+
+        private void NewCheck()
+        {
+            if (_check != null) return;
+            _newCheck.IsEnabled = false;
+            int run = ++_checkRun;
+            void Failed(string message)
+            {
+                if (run != _checkRun) return;
+                SetIdle();
+                Warn("Не удалось начать проверку. " + message);
+            }
+            _revit.Run(app =>
+            {
+                ModelClashSetupData data = ModelClashSetupData.Collect(app);
+                Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    if (!IsLoaded || run != _checkRun) return;
+                    try
+                    {
+                        var dialog = new ModelClashSetupWindow(data) { Owner = this };
+                        if (dialog.ShowDialog() == true) StartCheck(data, dialog.Settings, run);
+                        else SetIdle();
+                    }
+                    catch (Exception ex)
+                    {
+                        PluginLog.Warn("clash.model.setup", ex.ToString());
+                        Failed(ex.Message);
+                    }
+                }));
+            }, Failed);
+        }
+
+        private void StartCheck(ModelClashSetupData data, ModelClashSettings settings, int run)
+        {
+            _progressPanel.Visibility = Visibility.Visible;
+            _progress.IsIndeterminate = true;
+            _progressText.Text = "Подготовка проверки…";
+            _revit.Run(app =>
+            {
+                if (run != _checkRun) return;
+                if (!data.Document.IsValidObject) throw new InvalidOperationException("Модель закрыта.");
+                _check = new ModelClashCheck(data.Document, settings, data.ViewId, data.Selection);
+                PluginLog.Info("clash.model.start", _check.StorePath);
+                QueueStep(_check);
+            }, message =>
+            {
+                if (run != _checkRun) return;
+                SetIdle();
+                Warn("Не удалось начать проверку. " + message);
+            });
+        }
+
+        /// <summary>Следующая порция ставится в конец очереди: показ в модели и остановка не ждут конца проверки.</summary>
+        private void QueueStep(ModelClashCheck check) => _revit.Run(app =>
+        {
+            if (_check != check) return;
+            bool done = check.Step(StepMs);
+            _progress.IsIndeterminate = check.Total == 0;
+            _progress.Maximum = Math.Max(1, check.Total);
+            _progress.Value = check.Done;
+            _progressText.Text = $"{check.Stage}: {check.Done} из {check.Total}, найдено {check.Found}";
+            if (done) CompleteCheck(null);
+            else QueueStep(check);
+        }, message =>
+        {
+            if (_check == check) CompleteCheck("Проверка прервана из-за ошибки. " + message);
+        });
+
+        private void StopCheck()
+        {
+            if (_check != null) CompleteCheck(null);
+            else
+            {
+                _checkRun++;
+                SetIdle();
+            }
+        }
+
+        private void SetIdle()
+        {
+            _progressPanel.Visibility = Visibility.Collapsed;
+            if (_newCheck != null) _newCheck.IsEnabled = true;
+        }
+
+        private void CompleteCheck(string error)
+        {
+            ModelClashCheck check = _check;
+            check.Cancel();
+            ModelClashResult result = check.Result();
+            // После ошибки без находок прежний результат полезнее пустого.
+            bool keep = check.Checking && (error == null || check.Found > 0);
+            string saveError = SaveStopped(error == null);
+            SetIdle();
+            // Окна с сообщениями — вне обработчика ExternalEvent.
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (!IsLoaded) return;
+                var messages = new List<string>();
+                if (error != null) messages.Add(error);
+                if (saveError != null) messages.Add(saveError);
+                if (keep && saveError == null)
+                {
+                    if (string.Equals(check.StorePath, _storePath, StringComparison.OrdinalIgnoreCase)) LoadResult(_storePath);
+                    else messages.Add($"Проверка модели «{result.Model}» завершена, найдено: {result.Clashes.Count}. Результат сохранён для неё.");
+                    messages.AddRange(result.Warnings);
+                }
+                else
+                {
+                    if (check.StopReason != null) messages.Add(check.StopReason);
+                    messages.Add("Прошлый результат проверки не изменён.");
+                }
+                if (messages.Count > 0) Warn(string.Join("\n", messages));
+            }));
+        }
+
+        /// <summary>Останавливает идущую проверку и сохраняет найденное. Возвращает причину, если сохранить не удалось.</summary>
+        private string SaveStopped(bool saveEmpty = true)
+        {
+            ModelClashCheck check = _check;
+            if (check == null) return null;
+            _check = null;
+            check.Cancel();
+            if (!check.Checking || (!saveEmpty && check.Found == 0)) return null;
+            try
+            {
+                ModelClashResult result = check.Result();
+                ModelClashStore.Save(check.StorePath, result);
+                PluginLog.Info("clash.model.saved", $"{check.StorePath} | коллизий {result.Clashes.Count} | полная: {result.Complete}");
+                return null;
+            }
+            catch (Exception ex)
+            {
+                PluginLog.Warn("clash.model.save", ex.ToString());
+                string message = "Результат проверки не сохранён: " + ex.Message;
+                if (_closing) Warn(message);
+                return message;
+            }
+        }
+
+        private void Warn(string message) => MessageBox.Show(this, message, Title, MessageBoxButton.OK, MessageBoxImage.Information);
 
         // ===================== Отчёт =====================
 
@@ -486,6 +735,7 @@ namespace AerBIM.Manager.UI
             {
                 _title.Text = _report.Items.Count == 0 ? "Отчёт не открыт" : (ModelFilterOn ? "В активной модели нет коллизий с таким статусом" : "Нет коллизий с таким статусом");
                 _details.Text = _report.Items.Count == 0 ? "Нажмите «Открыть отчёт…» и выберите HTML или XML, выгруженный из Navisworks (Clash Detective или точки обзора)." : "";
+                if (_checkMode && _report.Items.Count == 0) ShowEmptyCheck();
                 _image.Source = null;
                 _imagePreview.Visibility = Visibility.Collapsed;
                 _imageHint.Text = "";
@@ -500,8 +750,10 @@ namespace AerBIM.Manager.UI
             if (!string.IsNullOrEmpty(i.Group)) lines.Add("Группа: " + i.Group);
             if (!string.IsNullOrEmpty(i.NavisStatus)) lines.Add("Статус Navisworks: " + i.NavisStatus);
             if (!string.IsNullOrEmpty(i.Date)) lines.Add("Обнаружена: " + i.Date);
-            if (!string.IsNullOrEmpty(i.Distance)) lines.Add("Расстояние: " + i.Distance);
-            if (i.IsViewpoint) lines.Add("Точка обзора Navisworks: в модели откроется вид с камеры и секущим кубом.");
+            if (!string.IsNullOrEmpty(i.Distance)) lines.Add((i.FromModel ? "Глубина пересечения: " : "Расстояние: ") + i.Distance);
+            if (i.FromModel && i.Point != null)
+                lines.Add($"Точка пересечения, мм: X {RevitText.ToMm(i.Point[0]):0}, Y {RevitText.ToMm(i.Point[1]):0}, Z {RevitText.ToMm(i.Point[2]):0}");
+            else if (i.IsViewpoint) lines.Add("Точка обзора Navisworks: в модели откроется вид с камеры и секущим кубом.");
             else if (i.Point != null) lines.Add("Точка конфликта: " + i.PointText);
             if (!i.Item1.IsEmpty) lines.Add("Элемент 1: " + i.Item1);
             if (!i.Item2.IsEmpty) lines.Add("Элемент 2: " + i.Item2);
@@ -511,6 +763,21 @@ namespace AerBIM.Manager.UI
             _comment.Text = i.Comment;
             UpdateStatusUi(i);
             if (fromSelection && !_noAutoShow && _autoShow.IsChecked == true) ShowSelected();
+        }
+
+        private void ShowEmptyCheck()
+        {
+            if (_result == null)
+            {
+                _title.Text = _loadError != null ? "Результат не прочитан" : "Проверка не выполнялась";
+                _details.Text = _loadError ?? "Нажмите «Новая проверка…» и выберите, с чем искать пересечения.";
+                return;
+            }
+            _title.Text = "Коллизий не найдено";
+            _details.Text = _result.Complete && _result.FailedPairs == 0 && _result.NoSolidElements == 0
+                ? $"Пересечений глубже {_result.Settings.ToleranceMm} мм нет."
+                : "Проверка неполная или часть элементов не проверена: отсутствие коллизий не подтверждено.\n" +
+                  string.Join("\n", _result.Warnings);
         }
 
         private void UpdateStatusUi(ClashItem i)
@@ -705,6 +972,11 @@ namespace AerBIM.Manager.UI
                 FileName = $"Коллизии{model}_{DateTime.Now:yyyy-MM-dd}.xlsx",
                 InitialDirectory = Path.GetDirectoryName(_report.Files.FirstOrDefault() ?? ""),
             };
+            if (_checkMode)
+            {
+                dialog.FileName = $"Коллизии_{ModelClashStore.SafeName(_result?.Model)}_{DateTime.Now:yyyy-MM-dd}.xlsx";
+                dialog.InitialDirectory = _modelFolder;
+            }
             if (dialog.ShowDialog(this) != true) return;
             // Сначала Revit дописывает журнал замены ID (столбцы «новый ID»), потом выгрузка
             string target = dialog.FileName;

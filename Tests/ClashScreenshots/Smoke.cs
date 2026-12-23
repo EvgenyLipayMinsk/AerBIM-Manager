@@ -9,6 +9,15 @@ using System.Windows.Media.Imaging;
 using OfficeOpenXml;
 using AerBIM.Manager.Core.Clashes;
 
+// Папки плагина тянут за собой настройки; лог тестов пишется во временную папку.
+namespace AerBIM.Manager.Core
+{
+    internal static class PluginFolders
+    {
+        public static string Settings { get; } = Path.Combine(Path.GetTempPath(), "AerBIM-ClashScreenshots-log");
+    }
+}
+
 // Журнал замены ID требует Revit; в этих тестах ID отсутствуют.
 namespace AerBIM.Manager.Core.Clashes
 {
@@ -80,6 +89,7 @@ class Smoke
         {
             output=args[0]; Directory.CreateDirectory(output);
             ComparisonSmoke.Run();
+            ModelClashSmoke.Run(output);
             byte[] landscape=Image(640,360,220), portrait=Image(200,600,40);
             string source=Path.Combine(output,"report.html"); File.WriteAllText(source,"<html></html>");
             string original=Path.Combine(output,"original.png"); File.WriteAllBytes(original,landscape);
