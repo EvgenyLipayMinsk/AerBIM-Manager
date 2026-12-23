@@ -64,10 +64,14 @@ namespace AerBIM.Manager.Core.Clashes
         private readonly LinkedList<(Item item, List<Body> bodies)> _recent = new LinkedList<(Item, List<Body>)>();
         private readonly HashSet<Item> _noSolids = new HashSet<Item>();
         private readonly HashSet<Item> _broken = new HashSet<Item>();
+        private readonly List<ModelClashSkipped> _skipped = new List<ModelClashSkipped>();
+        private readonly List<ModelClashPair> _failedList = new List<ModelClashPair>();
+        private readonly List<string> _scopeAlerts = new List<string>();
+        private int _booleanFailed;
         private readonly ModelClashResult _result;
         private IEnumerator<bool> _steps;
         private int _slice, _logged;
-        private bool _finished, _joinLogged, _truncated, _cancelled, _skippedLinks;
+        private bool _finished, _joinLogged, _truncated, _cancelled;
 
         public string Stage { get; private set; } = "Подготовка";
         public int Done { get; private set; }
@@ -77,15 +81,20 @@ namespace AerBIM.Manager.Core.Clashes
         public bool Checking { get; private set; }
         /// <summary>Причина досрочной остановки (закрыта модель, выгружена связь).</summary>
         public string StopReason { get; private set; }
+        /// <summary>База модели, в которую пишется результат.</summary>
         public string StorePath { get; }
+        /// <summary>Место в профиле на случай, если общая папка пропадёт во время проверки.</summary>
+        public string ProfileStore { get; }
 
-        public ModelClashCheck(Document doc, ModelClashSettings settings, ElementId viewId, ICollection<ElementId> selection)
+        public ModelClashCheck(Document doc, ModelClashSettings settings, ElementId viewId, ICollection<ElementId> selection,
+            ClashLocation location)
         {
             _doc = doc;
             _settings = settings;
             _viewId = viewId;
             _selection = selection?.ToList() ?? new List<ElementId>();
-            StorePath = StorePathOf(doc);
+            StorePath = location.Store;
+            ProfileStore = location.ProfileStore;
             settings.ViewUniqueId = settings.Scope == ModelClashScope.View ? doc.GetElement(viewId)?.UniqueId ?? "" : "";
             _result = new ModelClashResult
             {
@@ -97,24 +106,37 @@ namespace AerBIM.Manager.Core.Clashes
             };
         }
 
-        /// <summary>Файл результата модели: по файлу-хранилищу, иначе по пути, иначе по заголовку.</summary>
-        public static string StorePathOf(Document doc)
+        /// <summary>Идентификатор модели: путь файла-хранилища, иначе путь файла, иначе заголовок. Диск не читается.</summary>
+        public static string ModelPathOf(Document doc)
         {
-            string path = null;
-            if (doc.IsWorkshared)
-            {
-                try
-                {
-                    ModelPath central = doc.GetWorksharingCentralModelPath();
-                    if (central != null) path = ModelPathUtils.ConvertModelPathToUserVisiblePath(central);
-                }
-                catch (Autodesk.Revit.Exceptions.ApplicationException ex)
-                {
-                    PluginLog.Warn("clash.model.central", ex.Message);
-                }
-            }
+            string path = CentralPath(doc);
             if (string.IsNullOrEmpty(path)) path = doc.PathName;
-            return ModelClashStore.PathFor(string.IsNullOrEmpty(path) ? doc.Title : path);
+            return string.IsNullOrEmpty(path) ? doc.Title : path;
+        }
+
+        /// <summary>Файл, рядом с которым будет общая папка коллизий; null — его нет, причина в reason.</summary>
+        public static string SharedSourceOf(Document doc, out string reason)
+        {
+            reason = "модель отсоединена от хранилища";
+            if (doc.IsDetached) return null;
+            reason = doc.IsWorkshared ? "не удалось определить файл-хранилище" : "модель не сохранена";
+            string path = doc.IsWorkshared ? CentralPath(doc) : doc.PathName;
+            return string.IsNullOrEmpty(path) ? null : path;
+        }
+
+        private static string CentralPath(Document doc)
+        {
+            if (!doc.IsWorkshared) return null;
+            try
+            {
+                ModelPath central = doc.GetWorksharingCentralModelPath();
+                return central == null ? null : ModelPathUtils.ConvertModelPathToUserVisiblePath(central);
+            }
+            catch (Autodesk.Revit.Exceptions.ApplicationException ex)
+            {
+                PluginLog.Warn("clash.model.central", ex.Message);
+                return null;
+            }
         }
 
         /// <summary>Все экземпляры связей с различимыми названиями; выгруженные — с Loaded = false.</summary>
@@ -132,6 +154,14 @@ namespace AerBIM.Manager.Core.Clashes
                 .SelectMany(group => group.Select((link, index) =>
                     (link.Instance, group.Count() > 1 ? $"{link.Title} (вставка {index + 1})" : link.Title, link.Loaded)))
                 .ToList();
+        }
+
+        /// <summary>Почему выгруженная связь недоступна: закрыт набор вставки или типа связи, иначе просто не загружена.</summary>
+        public static string NotLoadedReason(RevitLinkInstance link)
+        {
+            Element type = link.Document.GetElement(link.GetTypeId());
+            string closed = ClashRevit.ClosedWorkset(link) ?? (type == null ? null : ClashRevit.ClosedWorkset(type));
+            return closed == null ? "не загружена" : $"не загружена: закрыт рабочий набор {closed}";
         }
 
         /// <summary>Работает не дольше порции (плюс одна неделимая операция). true — проверка закончена.</summary>
@@ -157,6 +187,15 @@ namespace AerBIM.Manager.Core.Clashes
             Finish();
         }
 
+        /// <summary>О чём сообщить всплывающим окном: предел, досрочная остановка не пользователем, выгруженная связь, закрытый набор.</summary>
+        public List<string> Alerts()
+        {
+            var alerts = _scopeAlerts.ToList();
+            if (_truncated) alerts.Add($"Найдено {Limit} коллизий — проверка остановлена. Уменьшите область или состав категорий.");
+            if (StopReason != null) alerts.Add(StopReason);
+            return alerts;
+        }
+
         private bool Stop(string reason)
         {
             StopReason = reason;
@@ -174,12 +213,10 @@ namespace AerBIM.Manager.Core.Clashes
 
         public ModelClashResult Result()
         {
-            _result.Complete = _finished && !_cancelled && !_truncated && !_skippedLinks && StopReason == null &&
+            _result.Complete = _finished && !_cancelled && !_truncated && _scopeAlerts.Count == 0 && StopReason == null &&
                 Checking && Done >= Total;
             _result.NoSolidElements = _noSolids.Count;
-            var warnings = _result.Warnings.ToList();
-            if (_truncated) warnings.Add($"Найдено {Limit} коллизий — проверка остановлена. Уменьшите область или состав категорий.");
-            if (StopReason != null) warnings.Add(StopReason);
+            var warnings = _result.Warnings.Concat(Alerts()).ToList();
             if (_result.FailedPairs > 0) warnings.Add($"Не удалось проверить пар: {_result.FailedPairs}. Первые {LoggedFailures} — в логе плагина.");
             if (_noSolids.Count > 0) warnings.Add($"Элементы без твёрдых тел (сетки и т. п.) не проверены: {_noSolids.Count}.");
             return new ModelClashResult
@@ -187,6 +224,8 @@ namespace AerBIM.Manager.Core.Clashes
                 Settings = _result.Settings, CheckedAt = _result.CheckedAt, Model = _result.Model, ScopeName = _result.ScopeName,
                 Against = _result.Against, Complete = _result.Complete, FailedPairs = _result.FailedPairs,
                 NoSolidElements = _result.NoSolidElements, Warnings = warnings, Clashes = _result.Clashes,
+                Skipped = _skipped, SkippedElements = _noSolids.Count + _broken.Count,
+                FailedList = _failedList, BooleanFailedPairs = _booleanFailed,
             };
         }
 
@@ -208,6 +247,7 @@ namespace AerBIM.Manager.Core.Clashes
             List<BuiltInCategory> linkCategories = ModelClashCategories.Resolve(_settings.LinkGroups);
             if (hostCategories.Count == 0) throw new InvalidOperationException("Не выбраны категории текущей модели.");
             if (_links.Count > 0 && linkCategories.Count == 0) throw new InvalidOperationException("Не выбраны категории связей.");
+            AddClosedWorksets(hostCategories);
 
             Stage = "Сбор элементов модели";
             ICollection<ElementId> ids = CollectSource(hostCategories);
@@ -319,6 +359,7 @@ namespace AerBIM.Manager.Core.Clashes
                     else if (overlap.Error != null)
                     {
                         _result.FailedPairs++;
+                        AddFailedPair(a, b);
                         if (_logged++ < LoggedFailures)
                             PluginLog.Warn("clash.model.pair", $"{a.Number} и {b.Number}" +
                                 (sameModel ? "" : $" ({b.Source.Label})") + ": " + overlap.Error);
@@ -342,8 +383,7 @@ namespace AerBIM.Manager.Core.Clashes
             {
                 if (!link.Loaded)
                 {
-                    _skippedLinks = true;
-                    _result.Warnings.Add($"Связь «{link.Label}» не загружена и не проверена.");
+                    _scopeAlerts.Add($"Связь «{link.Label}» не проверена — {NotLoadedReason(link.Instance)}.");
                     continue;
                 }
                 _links.Add(new Source
@@ -353,6 +393,23 @@ namespace AerBIM.Manager.Core.Clashes
                 });
                 _result.Against.Add(link.Label);
             }
+        }
+
+        /// <summary>
+        /// Элементы закрытых рабочих наборов на виде не показаны и в область «Вид» не попадают.
+        /// Без предупреждения такая проверка выглядела бы полной.
+        /// </summary>
+        private void AddClosedWorksets(List<BuiltInCategory> categories)
+        {
+            if (_settings.Scope != ModelClashScope.View || !_doc.IsWorkshared) return;
+            var closed = new FilteredWorksetCollector(_doc).OfKind(WorksetKind.UserWorkset).ToWorksets()
+                .Where(workset => !workset.IsOpen && new FilteredElementCollector(_doc)
+                    .WherePasses(new ElementWorksetFilter(workset.Id, false))
+                    .WherePasses(new ElementMulticategoryFilter(categories))
+                    .WhereElementIsNotElementType().FirstElementId() != ElementId.InvalidElementId)
+                .Select(workset => $"«{workset.Name}»").OrderBy(name => name, StringComparer.CurrentCulture).ToList();
+            if (closed.Count > 0)
+                _scopeAlerts.Add($"Закрыты рабочие наборы: {string.Join(", ", closed)}. Их элементы на виде не показаны и не проверены.");
         }
 
         private ICollection<ElementId> CollectSource(List<BuiltInCategory> categories)
@@ -471,10 +528,11 @@ namespace AerBIM.Manager.Core.Clashes
             catch (Exception ex) when (IsFailure(ex))
             {
                 _broken.Add(item);
+                AddSkipped(element, item.Source, ModelClashSkipped.GeometryError);
                 if (_logged++ < LoggedFailures) PluginLog.Warn("clash.model.geometry", $"{item.Number}: {ex.Message}");
                 return null;
             }
-            if (bodies.Count == 0) _noSolids.Add(item);
+            if (bodies.Count == 0 && _noSolids.Add(item)) AddSkipped(element, item.Source, ModelClashSkipped.NoSolids);
             _cache[item] = _recent.AddLast((item, bodies));
             if (_cache.Count > SolidCacheSize)
             {
@@ -482,6 +540,22 @@ namespace AerBIM.Manager.Core.Clashes
                 _recent.RemoveFirst();
             }
             return bodies;
+        }
+
+        /// <summary>Описание снимается сразу: после проверки элемент может быть изменён или удалён.</summary>
+        private void AddSkipped(Element element, Source source, string reason)
+        {
+            if (_skipped.Count < ModelClashStore.SkippedLimit)
+                _skipped.Add(new ModelClashSkipped { Element = Side(element, source), Reason = reason });
+        }
+
+        private void AddFailedPair(Item a, Item b)
+        {
+            _booleanFailed++;
+            if (_failedList.Count >= ModelClashStore.FailedListLimit) return;
+            Element first = ElementOf(a), second = ElementOf(b);
+            if (first != null && second != null)
+                _failedList.Add(new ModelClashPair { A = Side(first, a.Source), B = Side(second, b.Source) });
         }
 
         private static bool IsFailure(Exception ex) =>

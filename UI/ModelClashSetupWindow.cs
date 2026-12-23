@@ -23,11 +23,11 @@ namespace AerBIM.Manager.UI
         public string ViewLabel = "Активный вид";
         public bool ViewUsable;
         public List<ElementId> Selection = new List<ElementId>();
-        public List<(string UniqueId, string Label, bool Loaded)> Links = new List<(string, string, bool)>();
+        public List<(string UniqueId, string Label, string NotLoaded)> Links = new List<(string, string, string)>(); // NotLoaded: причина, null — загружена
         public ModelClashSettings Previous;
-        public string Warning;
 
-        public static ModelClashSetupData Collect(UIApplication app)
+        /// <param name="previous">Настройки из своего прошлого результата; он уже прочитан окном коллизий.</param>
+        public static ModelClashSetupData Collect(UIApplication app, ModelClashSettings previous)
         {
             UIDocument ui = app.ActiveUIDocument;
             Document doc = ui?.Document;
@@ -35,20 +35,11 @@ namespace AerBIM.Manager.UI
             var data = new ModelClashSetupData
             {
                 Document = doc,
+                Previous = previous,
                 Selection = Expand(doc, ui.Selection.GetElementIds()),
-                Links = ModelClashCheck.Links(doc).Select(link => (link.Instance.UniqueId, link.Label, link.Loaded)).ToList(),
+                Links = ModelClashCheck.Links(doc).Select(link => (link.Instance.UniqueId, link.Label,
+                    link.Loaded ? null : ModelClashCheck.NotLoadedReason(link.Instance))).ToList(),
             };
-            try { data.Previous = ModelClashStore.Read(ModelClashCheck.StorePathOf(doc))?.Settings; }
-            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
-            {
-                PluginLog.Warn("clash.model.settings", ex.Message);
-                data.Warning = "Настройки прошлой проверки не прочитаны. " + ex.Message;
-            }
-            catch (InvalidDataException ex)
-            {
-                PluginLog.Warn("clash.model.settings", ex.Message);
-                data.Warning = "Настройки прошлой проверки не прочитаны. " + ex.Message;
-            }
             data.ChooseView(doc);
             return data;
         }
@@ -143,12 +134,12 @@ namespace AerBIM.Manager.UI
                 var box = new CheckBox
                 {
                     // TextBlock, а не строка: подчёркивания в именах файлов не должны стать клавишами доступа.
-                    Content = new TextBlock { Text = link.Loaded ? link.Label : link.Label + " — не загружена" },
-                    IsEnabled = link.Loaded,
-                    IsChecked = link.Loaded && previous?.LinkUniqueIds?.Contains(link.UniqueId) == true,
+                    Content = new TextBlock { Text = link.NotLoaded == null ? link.Label : link.Label + " — " + link.NotLoaded, TextWrapping = TextWrapping.Wrap },
+                    IsEnabled = link.NotLoaded == null,
+                    IsChecked = link.NotLoaded == null && previous?.LinkUniqueIds?.Contains(link.UniqueId) == true,
                     Margin = new Thickness(0, 2, 0, 2),
                 };
-                if (!link.Loaded) box.Foreground = SystemColors.GrayTextBrush;
+                if (link.NotLoaded != null) box.Foreground = SystemColors.GrayTextBrush;
                 _links.Add((box, link.UniqueId));
                 sources.Children.Add(box);
             }
@@ -185,8 +176,6 @@ namespace AerBIM.Manager.UI
             field.Children.Add(_tolerance);
             tolerance.Children.Add(field);
             tolerance.Children.Add(new TextBlock { Text = "Пересечения меньшей глубины не показываются.", Foreground = SystemColors.GrayTextBrush, Margin = new Thickness(0, 2, 0, 0) });
-            if (data.Warning != null)
-                tolerance.Children.Add(new TextBlock { Text = data.Warning, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) });
             DockPanel.SetDock(tolerance, Dock.Bottom);
             root.Children.Add(tolerance);
 

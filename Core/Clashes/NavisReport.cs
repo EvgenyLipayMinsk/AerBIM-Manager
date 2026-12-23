@@ -72,6 +72,7 @@ namespace AerBIM.Manager.Core.Clashes
         public string Date = "";
         public string Distance = "";
         public string Description = "";
+        public bool FixedByOtherFoundAgain; // «Исправлено» коллеги, а проверка модели нашла коллизию снова
         public double[] Point;          // точка конфликта, в единицах отчёта
         public double UnitToFeet = 1;   // множитель единиц отчёта → футы
         public bool FromModel;          // найдена проверкой модели: точка и габарит во внутренних футах

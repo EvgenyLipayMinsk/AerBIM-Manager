@@ -175,6 +175,7 @@ namespace AerBIM.Manager.Core.Clashes
                     XYZ eye = toProject.OfPoint(new XYZ(item.CameraEye[0], item.CameraEye[1], item.CameraEye[2]) * item.UnitToFeet);
                     view.SetOrientation(new ViewOrientation3D(eye, up, forward));
                 }
+                else BringCameraNear(view, (min + max) / 2);
                 RevitTransactions.CommitOrThrow(t);
             }
 
@@ -192,7 +193,7 @@ namespace AerBIM.Manager.Core.Clashes
         private static string ShowModelClash(UIApplication app, UIDocument ui, Document doc, ClashItem item, out ViewFocus focus)
         {
             focus = null;
-            if (!string.Equals(ModelClashCheck.StorePathOf(doc), item.Source, StringComparison.OrdinalIgnoreCase))
+            if (!ClashFolder.IsStoreOf(ModelClashCheck.ModelPathOf(doc), item.Source))
                 return "Коллизия найдена в другой модели. Откройте проверенную модель.";
             if (item.BoxMin == null || item.BoxMax == null) return "У коллизии нет габарита. Повторите проверку.";
 
@@ -228,11 +229,22 @@ namespace AerBIM.Manager.Core.Clashes
                 RevitTransactions.Start(t);
                 view.SetSectionBox(new BoundingBoxXYZ { Min = min, Max = max });
                 view.IsSectionBoxActive = true;
+                BringCameraNear(view, center);
                 RevitTransactions.CommitOrThrow(t);
             }
             if (ui.ActiveView.Id != view.Id) ui.ActiveView = view;
             focus = new ViewFocus(view, min, max, HostIds(found));
+            var closed = found.Select(f => ClosedWorkset(f.Element)).Where(name => name != null).Distinct().ToList();
+            if (closed.Count > 0)
+                return $"Элемент не виден: закрыт рабочий набор {string.Join(", ", closed)}. Откройте его и повторите показ.";
             return found.Any(f => !f.InHost) ? "Показано. Элементы связей не выделяются." : "Показано.";
+        }
+
+        internal static string ClosedWorkset(Element element)
+        {
+            Document doc = element.Document;
+            Workset workset = doc.IsWorkshared ? doc.GetWorksetTable().GetWorkset(element.WorksetId) : null;
+            return workset == null || workset.IsOpen ? null : $"«{workset.Name}»" + (doc.IsLinked ? $" (связь «{doc.Title}»)" : "");
         }
 
         private static List<ElementId> HostIds(IEnumerable<Found> found) =>
@@ -590,12 +602,14 @@ namespace AerBIM.Manager.Core.Clashes
         private static ViewFocus ShowFound(UIApplication app, UIDocument ui, Document doc, List<Found> found, BoundingBoxXYZ bounds)
         {
             View3D view = PrepareView(doc);
-            if (view.IsSectionBoxActive)
+            XYZ target = (bounds.Min + bounds.Max) / 2;
+            if (view.IsSectionBoxActive || CameraIsFar(view, target))
             {
                 using (var transaction = new Transaction(doc, "AerBIM: проверить вид коллизии"))
                 {
                     RevitTransactions.Start(transaction);
                     view.IsSectionBoxActive = false;
+                    BringCameraNear(view, target);
                     RevitTransactions.CommitOrThrow(transaction);
                 }
             }
@@ -640,6 +654,27 @@ namespace AerBIM.Manager.Core.Clashes
             _modelBoxDoc = doc;
             _modelBox = box;
             return box;
+        }
+
+        private const double FarCameraFeet = 1000 / 0.3048, NearCameraFeet = 50 / 0.3048;
+
+        private static bool CameraIsFar(View3D view, XYZ target) =>
+            !view.IsLocked && view.GetOrientation().EyePosition.DistanceTo(target) > FarCameraFeet;
+
+        /// <summary>
+        /// Новый 3D-вид Revit ставит по габариту всей модели. Если в ней или в связи есть очень далёкая геометрия, камера
+        /// оказывается в тысячах километров, точности графики не хватает и элементы дрожат. Направление взгляда сохраняется.
+        /// Вызывать внутри транзакции.
+        /// </summary>
+        private static void BringCameraNear(View3D view, XYZ target)
+        {
+            if (!CameraIsFar(view, target)) return;
+            ViewOrientation3D old = view.GetOrientation();
+            XYZ forward = old.ForwardDirection.Normalize();
+            XYZ up = (old.UpDirection - forward * old.UpDirection.DotProduct(forward)).Normalize();
+            view.SetOrientation(new ViewOrientation3D(target - forward * NearCameraFeet, up, forward));
+            PluginLog.Info("clash.camera", $"камера была в {old.EyePosition.DistanceTo(target) * 0.3048 / 1000:F0} км от коллизии, " +
+                $"стала в {view.GetOrientation().EyePosition.DistanceTo(target) * 0.3048:F0} м");
         }
 
         /// <summary>Свой 3D-вид для коллизий: не меняет рабочие виды пользователя.</summary>

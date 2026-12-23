@@ -318,6 +318,7 @@
     <Compile Include="UI\ClashNavigatorWindow.cs" />
     <Compile Include="CmdClashes.cs" />
     <Compile Include="Core\Clashes\NavisReport.cs" />
+    <Compile Include="Core\Clashes\ClashFolder.cs" />
     <Compile Include="Core\Clashes\ClashStatusStore.cs" />
     <Compile Include="Core\Clashes\ClashExcel.cs" />
     <Compile Include="Core\Clashes\ClashScreenshot.cs" />
@@ -336,6 +337,7 @@
     <Compile Include="Core\Clashes\ModelClashCheck.cs" />
     <Compile Include="Core\Clashes\ModelClashStore.cs" />
     <Compile Include="UI\ModelClashSetupWindow.cs" />
+    <Compile Include="UI\ModelClashUncheckedWindow.cs" />
     <Compile Include="UI\AddSharedParametersWindow.xaml.cs">
       <DependentUpon>AddSharedParametersWindow.xaml</DependentUpon>
     </Compile>

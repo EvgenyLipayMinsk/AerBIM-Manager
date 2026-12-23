@@ -9,6 +9,20 @@ using System.Web.Script.Serialization;
 
 namespace AerBIM.Manager.Core.Clashes
 {
+    /// <summary>В файле уже есть отметка другого пользователя, которой мы не видели.</summary>
+    internal sealed class ClashConflictException : Exception
+    {
+        public ClashStatus Status;
+        public string Comment, By, At;
+
+        public ClashConflictException(ClashStatus status, string comment, string by, string at)
+            : base($"{by} в {ClashStatusStore.ShortTime(at)}: {ClashStatusText.Of(status)}" +
+                  (string.IsNullOrEmpty(comment) ? "" : $" — «{comment}»") + ".")
+        {
+            Status = status; Comment = comment; By = by; At = at;
+        }
+    }
+
     /// <summary>
     /// Статусы и комментарии коллизий. Хранятся рядом с отчётом («отчёт.html.aerbim.json»), чтобы коллеги,
     /// открывшие тот же отчёт, видели отметки; если папка только для чтения — в профиле пользователя.
@@ -75,32 +89,121 @@ namespace AerBIM.Manager.Core.Clashes
             }
         }
 
-        /// <summary>Сохраняет отметку одной коллизии. Возвращает путь файла статусов.</summary>
-        public static string Save(ClashItem item) => Save(item, false, null);
+        /// <summary>«12:40», а не сегодняшнее — «23.12 12:40».</summary>
+        public static string ShortTime(string at)
+        {
+            if (!DateTime.TryParse(at, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out DateTime time))
+                return at ?? "";
+            return time.ToString(time.Date == DateTime.Today ? "HH:mm" : "dd.MM HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>Отметка изменения файлов статусов (время и размер) для опроса.</summary>
+        public static string Stamp(IEnumerable<string> reports) => string.Join("|", reports.SelectMany(report =>
+            new[] { SidecarOf(report), FallbackOf(report) }).Select(path =>
+        {
+            var file = new FileInfo(path);
+            return file.Exists ? file.LastWriteTimeUtc.Ticks + ":" + file.Length : "-";
+        }));
+
+        /// <summary>
+        /// Сохраняет отметку одной коллизии. Возвращает путь файла статусов.
+        /// expectedAt — время отметки, которую видел пользователь: если в файле более новая чужая,
+        /// она не затирается (<see cref="ClashConflictException"/>). null — без проверки.
+        /// </summary>
+        public static string Save(ClashItem item, string expectedAt = null) => Save(item, false, null, expectedAt);
 
         // null удаляет только пользовательский скриншот, возвращая исходную картинку отчёта.
-        public static string SetScreenshot(ClashItem item, byte[] png) => Save(item, true, png);
+        public static string SetScreenshot(ClashItem item, byte[] png) => Save(item, true, png, null);
 
-        private static string Save(ClashItem item, bool updateScreenshot, byte[] png)
+        private static string Save(ClashItem item, bool updateScreenshot, byte[] png, string expectedAt)
         {
             string sidecar = SidecarOf(item.Source);
+            // Общая папка модели создаётся при первой записи. Место уже выбрано, поэтому без ухода в профиль.
+            if (item.FromModel) ClashFolder.EnsureFolder(sidecar);
             try
             {
-                Merge(sidecar, item, updateScreenshot, png);
+                Merge(sidecar, item, updateScreenshot, png, expectedAt);
                 return sidecar;
             }
-            catch (Exception ex) when (ex is UnauthorizedAccessException || (ex is IOException && !File.Exists(sidecar) && !CanWrite(Path.GetDirectoryName(sidecar))))
+            catch (Exception ex) when (!item.FromModel && Directory.Exists(Path.GetDirectoryName(sidecar)) &&
+                (ex is UnauthorizedAccessException || (ex is IOException && !File.Exists(sidecar) && !CanWrite(Path.GetDirectoryName(sidecar)))))
             {
-                // Папка отчёта только для чтения — в профиль
+                // Папка отчёта только для чтения — в профиль. Пропавшая папка — ошибка.
                 string fallback = FallbackOf(item.Source);
                 Directory.CreateDirectory(Path.GetDirectoryName(fallback));
-                Merge(fallback, item, updateScreenshot, png);
+                Merge(fallback, item, updateScreenshot, png, expectedAt);
                 return fallback;
             }
         }
 
-        /// <summary>Перечитать файл (с повтором, если он на мгновение занят коллегой), заменить одну запись, записать.</summary>
-        private static void Merge(string path, ClashItem item, bool updateScreenshot, byte[] png)
+        /// <summary>
+        /// Переносит отметки и скриншоты одной базы в другую: более новые главнее, исходные файлы не меняются.
+        /// </summary>
+        public static void Transfer(string fromReport, string toReport)
+        {
+            var source = new Dictionary<string, Entry>();
+            foreach (string path in new[] { SidecarOf(fromReport), FallbackOf(fromReport) })
+            {
+                Dictionary<string, Entry> part = Read(path, out string error);
+                if (error != null) throw new InvalidDataException($"Статусы «{Path.GetFileName(path)}» не прочитаны: {error}");
+                if (part == null) continue;
+                foreach (var pair in part)
+                {
+                    pair.Value.Screenshot = ResolveScreenshot(path, pair.Value.Screenshot);
+                    if (!source.TryGetValue(pair.Key, out Entry have)) source[pair.Key] = pair.Value;
+                    else Newer(have, pair.Value);
+                }
+            }
+            if (source.Count == 0) return;
+            string target = SidecarOf(toReport);
+            ClashFolder.EnsureFolder(target);
+            Update(target, data =>
+            {
+                bool changed = false;
+                foreach (var pair in source)
+                {
+                    if (!data.TryGetValue(pair.Key, out Entry have)) data[pair.Key] = have = new Entry();
+                    var incoming = new Entry
+                    {
+                        Status = pair.Value.Status, Comment = pair.Value.Comment, By = pair.Value.By, At = pair.Value.At,
+                        Screenshot = pair.Value.Screenshot, ScreenshotAt = pair.Value.ScreenshotAt,
+                    };
+                    if (!string.IsNullOrEmpty(incoming.Screenshot))
+                    {
+                        // Картинка пропала — отметка переносится без неё.
+                        if (!File.Exists(incoming.Screenshot)) incoming.ScreenshotAt = null;
+                        else if (string.CompareOrdinal(incoming.ScreenshotAt ?? "", have.ScreenshotAt ?? "") > 0)
+                        {
+                            string folder = target + ".images", copy = Path.Combine(folder, Path.GetFileName(incoming.Screenshot));
+                            Directory.CreateDirectory(folder);
+                            if (!File.Exists(copy)) File.Copy(incoming.Screenshot, copy);
+                            incoming.Screenshot = StoreScreenshot(target, copy);
+                        }
+                    }
+                    changed |= Newer(have, incoming);
+                }
+                return changed;
+            });
+        }
+
+        private static bool Newer(Entry have, Entry other)
+        {
+            bool changed = false;
+            if (have.Status == null || string.CompareOrdinal(other.At ?? "", have.At ?? "") > 0)
+            {
+                have.Status = other.Status; have.Comment = other.Comment; have.By = other.By; have.At = other.At;
+                changed = true;
+            }
+            if (string.CompareOrdinal(other.ScreenshotAt ?? "", have.ScreenshotAt ?? "") > 0)
+            {
+                have.Screenshot = other.Screenshot; have.ScreenshotAt = other.ScreenshotAt;
+                changed = true;
+            }
+            return changed;
+        }
+
+        /// <summary>Перечитать файл (с повтором, если он на мгновение занят коллегой), изменить, записать.</summary>
+        private static void Update(string path, Func<Dictionary<string, Entry>, bool> edit)
         {
             for (int attempt = 0; ; attempt++)
             {
@@ -110,37 +213,7 @@ namespace AerBIM.Manager.Core.Clashes
                     using (var stream = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None))
                     {
                         Dictionary<string, Entry> data = ReadData(stream, path, newFile);
-                        data.TryGetValue(item.Key, out Entry previous);
-                        string screenshot = item.ScreenshotPath;
-                        string screenshotAt = item.ScreenshotAt;
-                        if (previous != null && string.CompareOrdinal(previous.ScreenshotAt ?? "", screenshotAt ?? "") > 0)
-                        {
-                            screenshot = ResolveScreenshot(path, previous.Screenshot);
-                            screenshotAt = previous.ScreenshotAt;
-                        }
-                        if (updateScreenshot)
-                        {
-                            screenshot = null;
-                            if (png != null)
-                            {
-                                string folder = path + ".images";
-                                Directory.CreateDirectory(folder);
-                                screenshot = Path.Combine(folder, Guid.NewGuid().ToString("N") + ".png");
-                                File.WriteAllBytes(screenshot, png);
-                            }
-                            // Версия остаётся и при удалении: старый локальный скрин не должен воскреснуть.
-                            screenshotAt = DateTime.UtcNow.ToString("o");
-                        }
-                        bool keepStatus = updateScreenshot && previous != null && string.CompareOrdinal(previous.At ?? "", item.ChangedAt ?? "") > 0;
-                        var entry = new Entry
-                        {
-                            Status = keepStatus ? previous.Status : item.Status.ToString(),
-                            Comment = keepStatus ? previous.Comment : item.Comment,
-                            By = keepStatus ? previous.By : item.ChangedBy, At = keepStatus ? previous.At : item.ChangedAt,
-                            Screenshot = StoreScreenshot(path, screenshot), ScreenshotAt = screenshotAt,
-                        };
-                        if (entry.Status == ClashStatus.New.ToString() && string.IsNullOrEmpty(entry.Comment) && string.IsNullOrEmpty(screenshotAt)) data.Remove(item.Key);
-                        else data[item.Key] = entry;
+                        if (!edit(data)) return;
                         byte[] bytes = new UTF8Encoding(false).GetBytes(new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Serialize(data));
                         string pending = path + ".pending";
                         // Основной файл остаётся блокировкой для старых и новых версий плагина.
@@ -150,15 +223,6 @@ namespace AerBIM.Manager.Core.Clashes
                         stream.Write(bytes, 0, bytes.Length);
                         stream.Flush(true);
                         DiagnosticFiles.DeleteTemporary(pending);
-                        item.ScreenshotPath = screenshot;
-                        item.ScreenshotAt = screenshotAt;
-                        if (updateScreenshot)
-                        {
-                            item.Status = Enum.TryParse(entry.Status, out ClashStatus savedStatus) ? savedStatus : ClashStatus.New;
-                            item.Comment = entry.Comment ?? "";
-                            item.ChangedBy = entry.By ?? "";
-                            item.ChangedAt = entry.At ?? "";
-                        }
                     }
                     return;
                 }
@@ -166,6 +230,61 @@ namespace AerBIM.Manager.Core.Clashes
                 {
                     Thread.Sleep(150); // файл занят коллегой — подождать и повторить
                 }
+            }
+        }
+
+        private static void Merge(string path, ClashItem item, bool updateScreenshot, byte[] png, string expectedAt)
+        {
+            Entry entry = null;
+            string screenshot = null, screenshotAt = null;
+            Update(path, data =>
+            {
+                data.TryGetValue(item.Key, out Entry previous);
+                // Проверка внутри той же блокировки, что и запись.
+                if (expectedAt != null && previous != null && string.CompareOrdinal(previous.At ?? "", expectedAt) > 0 &&
+                    !string.Equals(previous.By, item.ChangedBy, StringComparison.OrdinalIgnoreCase))
+                    throw new ClashConflictException(Enum.TryParse(previous.Status, out ClashStatus theirs) ? theirs : ClashStatus.New,
+                        previous.Comment ?? "", previous.By ?? "", previous.At);
+                screenshot = item.ScreenshotPath;
+                screenshotAt = item.ScreenshotAt;
+                if (previous != null && string.CompareOrdinal(previous.ScreenshotAt ?? "", screenshotAt ?? "") > 0)
+                {
+                    screenshot = ResolveScreenshot(path, previous.Screenshot);
+                    screenshotAt = previous.ScreenshotAt;
+                }
+                if (updateScreenshot)
+                {
+                    screenshot = null;
+                    if (png != null)
+                    {
+                        string folder = path + ".images";
+                        Directory.CreateDirectory(folder);
+                        screenshot = Path.Combine(folder, Guid.NewGuid().ToString("N") + ".png");
+                        File.WriteAllBytes(screenshot, png);
+                    }
+                    // Версия остаётся и при удалении: старый локальный скрин не должен воскреснуть.
+                    screenshotAt = DateTime.UtcNow.ToString("o");
+                }
+                bool keepStatus = updateScreenshot && previous != null && string.CompareOrdinal(previous.At ?? "", item.ChangedAt ?? "") > 0;
+                // Сброс в «Не рассмотрено» тоже запись: коллега должен его увидеть, а перенос — не воскресить старую.
+                entry = new Entry
+                {
+                    Status = keepStatus ? previous.Status : item.Status.ToString(),
+                    Comment = keepStatus ? previous.Comment : item.Comment,
+                    By = keepStatus ? previous.By : item.ChangedBy, At = keepStatus ? previous.At : item.ChangedAt,
+                    Screenshot = StoreScreenshot(path, screenshot), ScreenshotAt = screenshotAt,
+                };
+                data[item.Key] = entry;
+                return true;
+            });
+            item.ScreenshotPath = screenshot;
+            item.ScreenshotAt = screenshotAt;
+            if (updateScreenshot)
+            {
+                item.Status = Enum.TryParse(entry.Status, out ClashStatus savedStatus) ? savedStatus : ClashStatus.New;
+                item.Comment = entry.Comment ?? "";
+                item.ChangedBy = entry.By ?? "";
+                item.ChangedAt = entry.At ?? "";
             }
         }
 

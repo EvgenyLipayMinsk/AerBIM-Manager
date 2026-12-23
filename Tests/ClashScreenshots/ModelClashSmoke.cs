@@ -36,7 +36,16 @@ internal static class ModelClashSmoke
         {
             CheckedAt = "2026-12-23 10:00:00.000", Model = "Модель", ScopeName = "Вся модель", Complete = true,
             FailedPairs = 2, NoSolidElements = 3, Against = new List<string> { "текущая модель", "АР" },
-            Warnings = new List<string> { "предупреждение" },
+            Warnings = new List<string> { "предупреждение" }, SkippedElements = 1500, BooleanFailedPairs = 1,
+            Skipped = new List<ModelClashSkipped> { new ModelClashSkipped
+            {
+                Reason = ModelClashSkipped.NoSolids,
+                Element = new ModelClashSide { Id = 789, File = "АР", LinkUniqueId = "link-1", Family = "Семейство", Type = "Тип" },
+            } },
+            FailedList = new List<ModelClashPair> { new ModelClashPair
+            {
+                A = new ModelClashSide { Id = 1 }, B = new ModelClashSide { Id = 2, LinkUniqueId = "link-1" },
+            } },
             Settings = new ModelClashSettings
             {
                 Scope = ModelClashScope.Selection, CheckSelf = false, ToleranceMm = 2.5, ViewUniqueId = "view-1",
@@ -54,6 +63,18 @@ internal static class ModelClashSmoke
             read.Settings.LinkGroups.SequenceEqual(new[] { "walls", "floors" }), "Settings round trip");
         Check(read.Complete && read.FailedPairs == 2 && read.NoSolidElements == 3 && read.CheckedAt == result.CheckedAt &&
             read.Against.Count == 2 && read.Warnings.Single() == "предупреждение", "Result round trip");
+
+        ModelClashSkipped skipped = read.Skipped.Single();
+        Check(read.HasUncheckedList() && read.Unchecked() == 1501 && skipped.Reason == ModelClashSkipped.NoSolids &&
+            skipped.Element.Id == 789 && skipped.Element.LinkUniqueId == "link-1" && skipped.Element.File == "АР" &&
+            skipped.Element.Family == "Семейство" && skipped.Element.Type == "Тип" &&
+            read.FailedList.Single().A.Id == 1 && read.FailedList.Single().B.LinkUniqueId == "link-1", "Unchecked list round trip");
+
+        string oldPath = Path.Combine(folder, "old.json");
+        File.WriteAllText(oldPath, "{\"Settings\":{\"Scope\":0},\"CheckedAt\":\"2026-12-22 10:00:00.000\"," +
+            "\"FailedPairs\":2,\"NoSolidElements\":78,\"Clashes\":[]}");
+        ModelClashResult old = ModelClashStore.Read(oldPath);
+        Check(!old.HasUncheckedList() && old.Unchecked() == 80 && old.FailedList == null, "Result without the unchecked list");
 
         ClashReport report = ModelClashStore.ToReport(path, read);
         ClashItem item = report.Items[0];
@@ -88,6 +109,6 @@ internal static class ModelClashSmoke
         try { ModelClashStore.Read(path); }
         catch (InvalidDataException) { damaged = true; }
         Check(damaged, "Damaged result read as empty");
-        Console.WriteLine("PASS: model clash pair keys, result and settings persistence, statuses and reopening of fixed clashes");
+        Console.WriteLine("PASS: model clash pair keys, result and settings persistence, unchecked list, old results, statuses and reopening of fixed clashes");
     }
 }
